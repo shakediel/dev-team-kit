@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 452" width="880" height="452" role="img" aria-label="The example's module graph at PR time. The endpoint imported the forecast's private model, across packages; the owner caught it on the map before merge, and the fix removed that one edge." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>The example's module graph at PR time. The endpoint imported the forecast's private model, across packages; the owner caught it on the map before merge, and the fix removed that one edge.</title>
+<defs><marker id="arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#ff7b72"/></marker><marker id="arrow-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#656c76"/></marker></defs>
+<rect x="376" y="14" width="128" height="82" rx="10" fill="none" stroke="#656c76" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="386" y="87" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">briefing.api</tspan></text>
+<rect x="20" y="150" width="170" height="96" rx="10" fill="none" stroke="#656c76" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="30" y="237" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">briefing.sleep</tspan></text>
+<rect x="210" y="150" width="260" height="96" rx="10" fill="none" stroke="#656c76" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="220" y="237" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">briefing</tspan></text>
+<rect x="490" y="150" width="370" height="190" rx="10" fill="none" stroke="#656c76" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="500" y="331" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">briefing.forecast</tspan></text>
+<rect x="330" y="362" width="220" height="78" rx="10" fill="none" stroke="#656c76" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="340" y="431" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">briefing.history</tspan></text>
+<path d="M436.5,63 L409.2,180" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M468.5,63 L690.8,180" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M452.5,63 L550,180" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-line)"/>
+<path d="M406.5,63 L145.2,180" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M423.5,63 L294.8,180" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M725,213 L725,270" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M703.8,213 L465.4,382" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M513,198 L460,198" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M555.7,213 L451.1,382" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M129.9,213 L410.1,382" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<rect x="451.7" y="112.5" width="99.1" height="17" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="501.2" y="125" font-size="11" text-anchor="middle"><tspan fill="#9198a1">only with consent</tspan></text>
+<path d="M492,48 C845,48 845,288 780,288" fill="none" stroke="#ff7b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#arrow-bad)"/>
+<circle cx="722" cy="100" r="9" fill="#0d1117" stroke="#ff7b72" stroke-width="2"/>
+<path d="M718,96 L726,104 M726,96 L718,104" fill="none" stroke="#ff7b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="690" y="24" font-size="12.5" text-anchor="middle"><tspan fill="#ff7b72" font-weight="600">the private import the owner caught</tspan></text>
+<text x="690" y="40" font-size="11.5" text-anchor="middle"><tspan fill="#9198a1">first PR-time map; the fix removed it</tspan></text>
+<rect x="388" y="33" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="388" y="33" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="440" y="52.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">endpoint</tspan></text>
+<rect x="53" y="183" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="53" y="183" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="105" y="202.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">metrics</tspan></text>
+<rect x="223" y="183" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="223" y="183" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="275" y="202.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">wake</tspan></text>
+<rect x="353" y="183" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="353" y="183" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="405" y="202.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">consent</tspan></text>
+<rect x="513" y="183" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="513" y="183" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="565" y="202.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">traffic</tspan></text>
+<rect x="673" y="183" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="673" y="183" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="725" y="202.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">heart_rate</tspan></text>
+<rect x="673" y="273" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="673" y="273" width="104" height="30" rx="6" fill="#ff7b72" stroke="#ff7b72" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="725" y="292.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">_model</tspan></text>
+<rect x="388" y="385" width="104" height="30" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="388" y="385" width="104" height="30" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="440" y="404.5" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">store</tspan></text>
+<text x="725" y="322" font-size="11" text-anchor="middle"><tspan fill="#9198a1">private to the forecast</tspan></text>
+</svg>

@@ -1,0 +1,181 @@
+# devteam.toml: the team's roster and its loop, as data.
+#
+# Every devteam command reads this file (from the current folder, or --config). Paths below resolve
+# against the folder this file sits in. To split a seat (one implementer per platform, one domain
+# expert per field), copy its prompt, add a [seats.<name>] entry, and name it in the steps it owns.
+# No code changes.
+
+# Substrings no seat's tools may contain, matched case-insensitively against every tool name in
+# every seat's frontmatter. Use it for tools that must never reach a seat at all, for example a
+# production-deploy tool or a payments tool: ["deploy", "payments"].
+forbidden_tools = []
+
+# The consult steps every design must go to before the live map reaches the owner. Each must be
+# bound by a storyline row above the first row that binds live_map (or owner_sanity_check).
+# `python -m devteam check` holds this.
+design_reads = ["consult_domain", "consult_data"]
+
+# --- The roster -------------------------------------------------------------------------------
+# One table per seat; the name is the agent file's name (agents/<name>.md) and its frontmatter
+# `name:`. `python -m devteam roster` holds each agent file's `tools:` and `model:` to this entry,
+# so a grant can only change in two places at once, in the same diff.
+
+[seats.dev-architect]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = """High-level design, the task breakdown, and conformance: does the implementation match the \
+design it was built from. Approves design changes raised by any seat, renders the dev map, and is \
+the only seat that writes the dev blog. Write creates and Edit amends: an existing file is never \
+overwritten with Write."""
+
+[seats.dev-scrum]
+model = "sonnet"
+tools = ["Read", "Grep", "Glob", "Edit", "Bash", "Agent"]
+why = """The board and the gate. Every definition-of-done item is checkable by the time the handshake \
+ends, so the gate is verification, and literal instruction-following is the property you want in a \
+checker. Edit, not Write: every file it touches already exists, and Edit must quote what it replaces, \
+so a stale quote fails loudly where a rewrite would lose lines silently."""
+
+[seats.dev-domain-expert]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Agent"]
+why = """The authority on the field the project is about: whether the code, and the design behind it, \
+implement the right concept (definitions, units, conventions, sign, denominator) and whether a coded \
+rule is the rule the field states. Reads every design. No Bash: it reasons over source, it does not \
+run things."""
+
+[seats.dev-data]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Bash", "Agent"]
+why = """Data handling: aggregation, sample construction, absent versus zero, and the edge cases in \
+the data actually at hand. Owns whether a test or study is valid: the trial count, the holdout, \
+look-ahead, power. Reads every design. Bash because it queries the real data."""
+
+[seats.dev-implementer]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = """Writes production code against a design it did not author, in a context separate from QA: \
+that separation is the independence mechanism. Never writes or edits tests (prompt-level: Edit cannot \
+be restricted to a path)."""
+
+[seats.dev-qa]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = """Owns the whole test system, including the authority to delete or rewrite any test. The pull \
+request diff is the guard on that authority."""
+
+# --- The loop ---------------------------------------------------------------------------------
+# The steps every task's storyline is crossed against, in the order the dev map lists them. A step
+# a storyline never mentions renders ABSENT; a step it skips renders SKIPPED with the reason it
+# recorded. `owners` is a list even for one owner. The literal owner "owner" is the human.
+
+[[steps]]
+id = "charter_handshake"
+owners = ["dev-scrum", "dev-architect"]
+what = """Scrum and the architect iterate the charter (description, definition of done, storyline, \
+order challenge) into the committed charter doc, and the board card moves to In progress. No \
+implementation starts without one."""
+
+[[steps]]
+id = "live_map"
+owners = ["dev-architect"]
+what = """The architect renders the task's dev map under the dev-maps folder: the channel to the \
+owner, before implementation starts."""
+
+[[steps]]
+id = "owner_sanity_check"
+owners = ["owner"]
+what = """The owner reads the map and says whether the shape of the change is right, while changing \
+it is still cheap."""
+
+[[steps]]
+id = "implementation"
+owners = ["dev-implementer"]
+what = """The implementer writes the code against a design it did not author, consulting the domain \
+expert, data and the architect, and iterating with QA as each piece lands."""
+
+[[steps]]
+id = "consult_domain"
+owners = ["dev-domain-expert"]
+what = """The domain read, on the design before the live map and on the code as it lands: is this \
+the right concept, with the right units, conventions, sign and denominator."""
+
+[[steps]]
+id = "consult_data"
+owners = ["dev-data"]
+what = """The data read, on the design before the live map and on the code as it lands: aggregation, \
+sample construction, whether the test is valid (trial count, holdout, look-ahead, power), and the \
+edge cases in the real data."""
+
+[[steps]]
+id = "qa"
+owners = ["dev-qa"]
+what = """QA designs and runs the tests, and may delete or rewrite any of them, in a separate context \
+from the implementer."""
+
+[[steps]]
+id = "conformance"
+owners = ["dev-architect"]
+what = """The architect judges whether the implementation matches the design. A divergence means the \
+implementation is wrong, or the design is: the second is an approved, logged design change."""
+
+[[steps]]
+id = "pr_review"
+owners = ["dev-implementer"]
+what = """Push, open the pull request, and work the review loop to green CI and no blocking issues, \
+answering out-of-scope nits with reasoning."""
+
+[[steps]]
+id = "squash_merge"
+owners = ["dev-scrum"]
+what = """Squash-merge once CI is green and the review has converged. A pending check is not a \
+passing check."""
+
+[[steps]]
+id = "gate"
+owners = ["dev-scrum"]
+what = """The gate: is the definition of done met, on evidence? No leaves the task where it is, with \
+what is missing named. Yes closes the issue, moves the card (re-read the field, don't assume) and \
+appends the loop-log row."""
+
+[[steps]]
+id = "dev_blog"
+owners = ["dev-architect"]
+what = """The dev blog entry, including every consult decision from the task's Consults: blocks."""
+
+# --- Where the records live (relative to this file) ------------------------------------------
+
+[paths]
+agents = ".claude/agents"
+charters = "docs/charters"
+dev_maps = "docs/dev-maps"
+tracks = "docs/tracks"
+loop_log = "docs/dev-loop-log.md"
+dev_blog = "docs/dev-blog.md"
+
+# --- The board ---------------------------------------------------------------------------------
+# GitHub Projects by default. Scrum's prompt reads these; nothing in the package does. Find them with
+#   gh project view <number> --owner <owner> --format json --jq .id      -> project_id
+#   gh project field-list <number> --owner <owner> --format json        -> status_field_id, and the
+#                                                                          Status field's option ids
+
+[tracker]
+kind = "github-projects"
+project_number = 0
+project_owner = ""
+project_id = ""
+status_field_id = ""
+
+[tracker.status_options]
+in_progress = ""
+done = ""
+
+# --- The dev map's modules panel --------------------------------------------------------------
+# `universe` is the declared set of Python modules the import graph draws, by dotted name under
+# `source_root`. Left empty, the modules panel says UNMEASURED rather than drawing nothing.
+# `panel` optionally names your own receipt panel as "module:function" (a module beside this file).
+
+[map]
+source_root = "src"
+universe = []
+panel = ""

@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The morning briefing: track map</title>
+<style>
+/* Layout: one reading column; summary strip, the dependency map, the track step by step, gaps, decisions, checks, log.
+   Everything below the style is drawn from the JSON block id="track". Edit the data, never the drawing (see the tracks README). */
+:root {
+  --bg: #f6f7f5;
+  --panel: #ffffff;
+  --fg: #1b2420;
+  --muted: #5d6a64;
+  --rule: #d7ddd9;
+  --accent: #1f6b57;        /* the critical path */
+  --accent-soft: #e2efe9;
+  --prog: #2c5d9e;          /* in progress */
+  --prog-soft: #e3ebf6;
+  --done: #87928c;
+  --done-soft: #eceeed;
+  --owner: #9a5b00;         /* needs the owner, or an open gap */
+  --owner-soft: #f8ecd9;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121715; --panel: #1a211e; --fg: #e3e9e5; --muted: #9aa8a1; --rule: #2f3934;
+    --accent: #5fbf9f; --accent-soft: #19332a; --prog: #82aee6; --prog-soft: #1c2a3d;
+    --done: #7d8983; --done-soft: #222a26; --owner: #e0a84f; --owner-soft: #3a2c15; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121715; --panel: #1a211e; --fg: #e3e9e5; --muted: #9aa8a1; --rule: #2f3934;
+  --accent: #5fbf9f; --accent-soft: #19332a; --prog: #82aee6; --prog-soft: #1c2a3d;
+  --done: #7d8983; --done-soft: #222a26; --owner: #e0a84f; --owner-soft: #3a2c15; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2rem; font-weight: 600; }
+h2 { font-size: 1.4rem; font-weight: 600; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 0.86em; }
+.muted { color: var(--muted); }
+.err { color: var(--owner); font-family: var(--font-mono); }
+.lede { display: grid; gap: 12px; }
+.lede p { color: var(--muted); }
+section { display: grid; gap: 16px; min-width: 0; }
+section > header { display: grid; gap: 6px; }
+section > header p { color: var(--muted); }
+
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.strip div { background: var(--panel); padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+.strip b { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.strip span { color: var(--muted); font-size: 0.86rem; }
+.strip .warn b { color: var(--owner); }
+.strip .prog b { color: var(--prog); }
+
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.map { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 8px; }
+.map svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+figcaption { color: var(--muted); font-size: 0.88rem; max-width: 76ch; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.84rem; color: var(--muted); }
+.key i { display: inline-block; width: 16px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid; }
+.key .k-crit { border-color: var(--accent); background: var(--accent-soft); }
+.key .k-prog { border-color: var(--prog); background: var(--prog-soft); }
+.key .k-open { border-color: var(--muted); background: var(--panel); }
+.key .k-done { border-color: var(--done); background: var(--done-soft); }
+.key .k-owner { border-color: var(--owner); border-style: dashed; background: var(--owner-soft); }
+
+/* SVG parts, styled from the page so both themes hold */
+.n { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+.n-crit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.n-prog { fill: var(--prog-soft); stroke: var(--prog); stroke-width: 2; }
+.n-done { fill: var(--done-soft); stroke: var(--done); stroke-width: 1; }
+.n-owner { fill: var(--owner-soft); stroke: var(--owner); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.zone { fill: var(--done-soft); opacity: 0.55; }
+.t-id { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); }
+.t-name { font-family: var(--font-body); font-size: 12px; fill: var(--fg); }
+.t-done { fill: var(--done); }
+.t-crit { fill: var(--accent); font-weight: 500; }
+.t-prog { fill: var(--prog); font-weight: 500; }
+.t-owner { fill: var(--owner); }
+.t-col { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; fill: var(--muted); }
+.t-lbl { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.t-ms { font-family: var(--font-display); font-size: 12.5px; font-weight: 600; fill: var(--accent); }
+.e { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.e-crit { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.e-dash { fill: none; stroke: var(--owner); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.mk { fill: var(--muted); }
+.mk-crit { fill: var(--accent); }
+.mk-owner { fill: var(--owner); }
+.ms { fill: var(--accent); stroke: var(--accent); stroke-width: 1.5; }
+.ms-open { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+
+.steps { display: grid; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+.step { display: grid; grid-template-columns: 7rem 1fr; gap: 0 20px; padding: 18px; border-top: 1px solid var(--rule); min-width: 0; }
+.step:first-child { border-top: 0; }
+.step .when { display: grid; gap: 4px; align-content: start; }
+.step .when b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+.step .when span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); letter-spacing: 0.03em; text-transform: uppercase; }
+.step .body { display: grid; gap: 12px; min-width: 0; }
+.step.done .when b { color: var(--done); }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.items li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 12px; min-width: 0; }
+.items li > .id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); padding-top: 2px; }
+.items li > div { min-width: 0; }
+.items li.crit > .id { color: var(--accent); font-weight: 500; }
+.items li.prog > .id { color: var(--prog); font-weight: 500; }
+.items li.done > .id, .items li.done > div { color: var(--done); }
+.items li b { font-weight: 600; }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; background: var(--done-soft); color: var(--muted); }
+.tag.crit { background: var(--accent-soft); color: var(--accent); }
+.tag.prog { background: var(--prog-soft); color: var(--prog); }
+.tag.owner { background: var(--owner-soft); color: var(--owner); }
+.tag.gap { background: var(--owner-soft); color: var(--owner); border: 1px dashed var(--owner); }
+.tag.done { background: var(--done-soft); color: var(--done); }
+.milestone { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 0 4px 4px 0; display: grid; gap: 6px; }
+.milestone h3 { color: var(--accent); }
+.milestone ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+.rows { display: grid; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+.rows > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--rule); min-width: 0; }
+.rows > div:first-child { border-top: 0; }
+.rows .at { font-family: var(--font-mono); font-size: 0.8rem; color: var(--owner); padding-top: 2px; }
+.rows.checks .at, .rows.log .at { color: var(--muted); }
+.rows > div > div { min-width: 0; display: grid; gap: 4px; }
+.rows .fix { color: var(--muted); font-size: 0.9rem; }
+
+/* Map controls: find, toggles, status filter, zoom; the selection panel below the map */
+.tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 0.86rem; }
+.tools .grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.tools .grp > span { color: var(--muted); font-size: 0.8rem; margin-right: 2px; }
+.tools button, .panel button { font: inherit; font-size: 0.82rem; color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 3px 10px; cursor: pointer; line-height: 1.4; }
+.tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.tools .chips button[aria-pressed="false"] { color: var(--muted); background: transparent; text-decoration: line-through; }
+.tools input { font: inherit; font-size: 0.84rem; width: 12rem; color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 3px 8px; }
+.tools button:focus-visible, .tools input:focus-visible, .panel button:focus-visible, .panel a:focus-visible { outline: 2px solid var(--prog); outline-offset: 1px; }
+.tools .say { color: var(--muted); font-size: 0.8rem; min-height: 1.2em; }
+.hint { color: var(--muted); font-size: 0.84rem; }
+.map.zoomed { overflow: auto; max-height: 78vh; cursor: grab; }
+.map.dragging { cursor: grabbing; user-select: none; }
+.map svg .node { cursor: pointer; }
+.map svg .node:focus { outline: none; }
+.map svg .node:focus-visible > rect, .map svg .node:focus-visible > polygon { stroke: var(--fg); stroke-width: 3; stroke-dasharray: 4 3; }
+.map svg .sel > rect, .map svg .sel > polygon { stroke: var(--fg); stroke-width: 2.8; }
+.map svg .near > rect, .map svg .near > polygon { stroke: var(--prog); stroke-width: 2.4; }
+.map svg path.near { stroke: var(--prog); stroke-width: 3; }
+.map svg .dim { opacity: 0.14; }
+.map svg .node.dim:focus-visible { opacity: 1; }
+.map svg path.lit { stroke-width: 2.8; }
+.map svg path.hov { stroke: var(--prog); stroke-width: 2.6; }
+.map svg .node, .map svg path { transition: opacity 0.15s ease; }
+@media (prefers-reduced-motion: reduce) { .map svg .node, .map svg path { transition: none; } }
+.panel { border: 1px solid var(--rule); border-left: 3px solid var(--prog); border-radius: 0 6px 6px 0; background: var(--panel); padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel[hidden] { display: none; }
+.panel .top { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+.panel .top b { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+.panel .top .lbl { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-right: 8px; }
+.panel a { color: var(--prog); }
+.panel h3 { font-size: 0.95rem; color: var(--muted); font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chain button { display: inline-flex; gap: 6px; align-items: baseline; }
+.chain button .mono { color: var(--muted); }
+.chain .none { color: var(--muted); font-size: 0.86rem; }
+.chain button.near { border-color: var(--prog); }
+.panel details summary { cursor: pointer; color: var(--muted); font-size: 0.84rem; margin-top: 6px; }
+.panel details .chain { margin-top: 6px; }
+
+.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 76ch; }
+footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 6px; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.6rem; }
+  .step { grid-template-columns: 1fr; gap: 8px; }
+  .items li { grid-template-columns: 1fr; gap: 2px; }
+  .rows > div { grid-template-columns: 1fr; gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <header class="lede">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </header>
+  <div class="strip" role="list" id="strip"></div>
+  <section>
+    <header><h2>The dependency map</h2><p id="map-intro"></p></header>
+    <figure>
+      <div class="tools" role="group" aria-label="Map controls">
+        <span class="grp"><input id="find" type="search" list="find-list" autocomplete="off" placeholder="Find: issue # or label" aria-label="Find an issue or a label on the map"><datalist id="find-list"></datalist></span>
+        <span class="grp"><button type="button" id="t-direct" aria-pressed="false" title="Light only the selected box's direct needs and unblocks">Direct links only</button><button type="button" id="t-crit" aria-pressed="false">Critical path</button><button type="button" id="t-ready" aria-pressed="false" title="Open items whose needs are all merged">Ready next</button></span>
+        <span class="grp chips" role="group" aria-label="Show status"><span>Show</span><button type="button" data-st="open" aria-pressed="true">open</button><button type="button" data-st="in_progress" aria-pressed="true">in progress</button><button type="button" data-st="merged" aria-pressed="true">merged</button><button type="button" data-st="gap" aria-pressed="true">gap</button></span>
+        <span class="grp" role="group" aria-label="Zoom"><button type="button" id="z-out" aria-label="Zoom out">&minus;</button><button type="button" id="z-fit" title="Reset zoom">Fit</button><button type="button" id="z-in" aria-label="Zoom in">+</button></span>
+        <span class="grp"><button type="button" id="t-clear">Clear</button></span>
+        <span class="say" aria-live="polite"><span id="say-sel"></span> <span id="say-ready"></span> <span id="say-msg"></span></span>
+      </div>
+      <p class="hint">Click a box, or tab to it and press Enter, to light up everything it needs and everything it unblocks; its direct links are drawn in blue. "Direct links only" lights just those. Escape or a click on the background clears the selection, and Clear resets everything. When zoomed in, drag the map to pan.</p>
+      <div class="map" id="map"></div>
+      <div class="key">
+        <span><i class="k-crit"></i>critical path</span>
+        <span><i class="k-prog"></i>in progress</span>
+        <span><i class="k-open"></i>open, can run beside it</span>
+        <span><i class="k-done"></i>merged</span>
+        <span><i class="k-owner"></i>gap or owner item, not yet on an issue</span>
+      </div>
+      <figcaption id="map-caption"></figcaption>
+      <div class="panel" id="panel" hidden></div>
+    </figure>
+  </section>
+  <section>
+    <header><h2>The track, step by step</h2><p id="steps-intro"></p></header>
+    <div class="steps" id="steps"></div>
+    <p class="muted" id="steps-note"></p>
+  </section>
+  <section>
+    <header><h2>Gaps found on the way</h2><p>Each gap names where it is now carried. "Open" means no issue carries it yet.</p></header>
+    <div class="rows" id="gaps"></div>
+  </section>
+  <section>
+    <header><h2>Your decisions along the way</h2><p id="decisions-intro"></p></header>
+    <div class="rows" id="decisions"></div>
+  </section>
+  <section>
+    <header><h2>Checks that run after landing</h2><p>Each needs a real event, so none can run before it happens.</p></header>
+    <div class="rows checks" id="checks"></div>
+  </section>
+  <section>
+    <header><h2>Off the path</h2></header>
+    <ul class="plain" id="offpath"></ul>
+  </section>
+  <section>
+    <header><h2>Progress log</h2><p>Newest first.</p></header>
+    <div class="rows log" id="log"></div>
+  </section>
+  <footer id="footer"></footer>
+</div>
+
+<script type="application/json" id="track">
+{
+ "title": "The morning briefing",
+ "eyebrow": "Worked example · track map",
+ "as_of": "2025-03-28",
+ "intro": "After the user wakes up, the app scores the night (sleep score, deep and REM proportions) and forecasts the day from the user's own history: when the heart rate is likely to run higher than usual, and how busy the usual commute will be. Six tasks, run by an extended team: two implementers (backend, mobile) and two domain experts (sleep, legal). **Illustrative:** the app, the dates and the catches are written for the example.",
+ "map_intro": "An edge runs from a prerequisite to the task that needs it. The critical path runs through the history store, the missing-nights fix and the heart-rate forecast to the briefing.",
+ "map_caption": "Every task is merged and the briefing has shipped. T7 was not in the first plan: it is the gap data found during T2, captured as its own task because it changed the history store's contract, which T4 reads too.",
+ "steps_intro": "The effort in build order. Each task's charter is in `example/charters/`.",
+ "decisions_intro": "What the owner decided along the way.",
+ "columns": [
+  "Ready from the start",
+  "Needs the store",
+  "Needs the fix",
+  "The briefing"
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Wake and sleep",
+   "sub": "T1, T2",
+   "done": true
+  },
+  {
+   "id": "s2",
+   "title": "History",
+   "sub": "T3, T7",
+   "done": true
+  },
+  {
+   "id": "s3",
+   "title": "Forecasts",
+   "sub": "T4, T5",
+   "done": true
+  },
+  {
+   "id": "s4",
+   "title": "Briefing",
+   "sub": "T6",
+   "done": true,
+   "milestone": {
+    "title": "The briefing ships",
+    "text": "T6's gate passed on the PR-time map after the fix, with no private import across packages."
+   }
+  }
+ ],
+ "nodes": [
+  {
+   "id": "T1",
+   "label": "T1 #11",
+   "issue": 11,
+   "name": "Wake-up trigger",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-07",
+   "step": "s1",
+   "col": 0,
+   "row": 0,
+   "headline": "Fires on the final awakening.",
+   "desc": "The sleep consult caught the draft firing on the first one."
+  },
+  {
+   "id": "T2",
+   "label": "T2 #12",
+   "issue": 12,
+   "name": "Sleep metrics",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-11",
+   "step": "s1",
+   "col": 0,
+   "row": 1,
+   "headline": "Proportions of time asleep.",
+   "desc": "Sleep caught the denominator, data caught charging nights counted as zero, and conformance caught a weight change, approved as a design change."
+  },
+  {
+   "id": "T3",
+   "label": "T3 #13",
+   "issue": 13,
+   "name": "History store",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-10",
+   "step": "s2",
+   "col": 0,
+   "row": 2,
+   "critical": true,
+   "headline": "A plain task.",
+   "desc": "Every design read declared, each with nothing to report."
+  },
+  {
+   "id": "T7",
+   "label": "T7 #17",
+   "issue": 17,
+   "name": "Missing nights",
+   "kind": "fix",
+   "status": "merged",
+   "merged": "2025-03-14",
+   "step": "s2",
+   "col": 1,
+   "row": 3,
+   "critical": true,
+   "headline": "A missing night is stored as missing.",
+   "desc": "Captured from T2's data consult (G1)."
+  },
+  {
+   "id": "T5",
+   "label": "T5 #15",
+   "issue": 15,
+   "name": "Commute forecast",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-21",
+   "step": "s3",
+   "col": 1,
+   "row": 4,
+   "headline": "Runs only with location consent.",
+   "desc": "Scrum refused the first charter: it left the legal read out."
+  },
+  {
+   "id": "T4",
+   "label": "T4 #14",
+   "issue": 14,
+   "name": "Heart-rate forecast",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-20",
+   "step": "s3",
+   "col": 2,
+   "row": 2,
+   "critical": true,
+   "headline": "Scored on a time-ordered holdout.",
+   "desc": "Data caught a shuffled split, QA caught a fixture that could not fail, and the gate refused a claim with no number."
+  },
+  {
+   "id": "T6",
+   "label": "T6 #16",
+   "issue": 16,
+   "name": "Briefing screen",
+   "kind": "build",
+   "status": "merged",
+   "merged": "2025-03-27",
+   "step": "s4",
+   "col": 3,
+   "row": 2,
+   "critical": true,
+   "headline": "The endpoint and the screen.",
+   "desc": "Legal caught medical-advice wording; the PR-time dev map caught a private import."
+  },
+  {
+   "id": "M1",
+   "label": "M1",
+   "name": "Briefing ships",
+   "kind": "milestone",
+   "status": "reached",
+   "step": "s4",
+   "col": 3,
+   "row": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "T1",
+   "to": "T6"
+  },
+  {
+   "from": "T2",
+   "to": "T6"
+  },
+  {
+   "from": "T3",
+   "to": "T7",
+   "critical": true
+  },
+  {
+   "from": "T3",
+   "to": "T5"
+  },
+  {
+   "from": "T3",
+   "to": "T4"
+  },
+  {
+   "from": "T7",
+   "to": "T4",
+   "critical": true
+  },
+  {
+   "from": "T4",
+   "to": "T6",
+   "critical": true
+  },
+  {
+   "from": "T5",
+   "to": "T6"
+  },
+  {
+   "from": "T6",
+   "to": "M1",
+   "critical": true
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "title": "Nights with the watch off",
+   "status": "captured",
+   "found": "2025-03-09",
+   "where": "T7",
+   "text": "Data found that nights with the watch off charging arrived as zero minutes of every stage, and were averaged in as bad nights.",
+   "resolution": "Captured as its own task: the history store keeps a missing night as missing."
+  },
+  {
+   "id": "G2",
+   "title": "Wording that reads as medical advice",
+   "status": "closed",
+   "found": "2025-03-24",
+   "where": "T6",
+   "text": "Legal found the heart-rate line read as a medical warning.",
+   "resolution": "Every sentence moved to one module, reviewed by the legal seat."
+  }
+ ],
+ "decisions": [
+  {
+   "at": "2025-03-12",
+   "text": "Accepted T2's weight change as an approved design change, after the sleep expert confirmed it."
+  },
+  {
+   "at": "2025-03-15",
+   "text": "Approved T4's design: a time-ordered holdout, the same-weekday baseline, and \"not enough history\" below 14 days."
+  },
+  {
+   "at": "2025-03-17",
+   "text": "Approved T5 only with location consent, checked before anything runs."
+  },
+  {
+   "at": "2025-03-26",
+   "text": "Read T6's PR-time map and asked for the endpoint to call the forecast's public function before merge."
+  }
+ ],
+ "checks": [
+  {
+   "at": "first week",
+   "text": "Each user gets one briefing per morning, after the final awakening."
+  }
+ ],
+ "offpath": [
+  "A sleep-coaching feature: out of scope, and it would give advice the legal seat ruled out."
+ ],
+ "log": [
+  {
+   "date": "2025-03-03",
+   "text": "Track opened: T1 to T6 chartered."
+  },
+  {
+   "date": "2025-03-09",
+   "text": "G1 found by data in T2's design read; captured as T7."
+  },
+  {
+   "date": "2025-03-14",
+   "text": "T7 merged; T4 unblocked."
+  },
+  {
+   "date": "2025-03-17",
+   "text": "T5's first charter refused at the handshake (consult_legal ABSENT); the second passed."
+  },
+  {
+   "date": "2025-03-20",
+   "text": "T4 merged after a second gate."
+  },
+  {
+   "date": "2025-03-26",
+   "text": "T6's PR-time map showed a private import; fixed before merge."
+  },
+  {
+   "date": "2025-03-27",
+   "text": "T6 merged."
+  },
+  {
+   "date": "2025-03-28",
+   "text": "The briefing shipped: M1 reached."
+  }
+ ],
+ "sources": "the charters in `example/charters/` and the dev maps in `example/dev-maps/`"
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  // devteam/track.py reads this line and mirrors the edge routing below; change them together.
+  var X0 = 12, COLW = 166, NW = 128, NH = 38, Y0 = 44, ROWH = 48;
+
+  // links:begin -- pure: tests/test_track.py runs this block in node.
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  // An issue key links to `issue_url` + key when the data names an https `issue_url`, and is plain text
+  // otherwise, so a page never links anywhere its data did not say.
+  function issueLink(base, key) {
+    var k = String(key).replace(/^#/, "");
+    if (typeof base !== "string" || base.indexOf("https://") !== 0) { return "#" + esc(k); }
+    return '<a href="' + esc(base + encodeURIComponent(k)) + '" target="_blank" rel="noopener">#' + esc(k) + "</a>";
+  }
+  // links:end
+  // The data's only markup: `code` and **bold**.
+  function fmt(s) {
+    return esc(s || "").replace(/`([^`]+)`/g, '<span class="mono">$1</span>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+    if (text != null) { e.textContent = text; }
+    if (parent) { parent.appendChild(e); }
+    return e;
+  }
+
+  // graph:begin -- what the map lights, pure: tests/test_track.py runs this block in node.
+  // An edge runs from a prerequisite to the item that needs it. Every map is keyed by node id with no
+  // prototype, so an id such as "constructor" is an id like any other.
+  function buildGraph(nodes, edges) {
+    function map() { return Object.create(null); }
+    function has(m, k) { return Object.prototype.hasOwnProperty.call(m, k); }
+    function setOf(list) { var s = map(); list.forEach(function (k) { s[k] = true; }); return s; }
+    var ids = map(), preds = map(), succs = map();
+    nodes.forEach(function (n) { ids[n.id] = n; preds[n.id] = []; succs[n.id] = []; });
+    edges.forEach(function (e) {
+      if (has(ids, e.from) && has(ids, e.to)) { succs[e.from].push(e.to); preds[e.to].push(e.from); }
+    });
+    function walk(start, next) {
+      var seen = map(), stack = has(next, start) ? next[start].slice() : [];
+      while (stack.length) {
+        var k = stack.pop();
+        if (k === start || seen[k] === true) { continue; }
+        seen[k] = true;
+        next[k].forEach(function (j) { stack.push(j); });
+      }
+      return Object.keys(seen).sort();
+    }
+    function uniq(list) { return Object.keys(setOf(list || [])).sort(); }
+    var DONE = setOf(["merged", "reached"]);
+    function direct(id) { return { needs: uniq(preds[id]), unblocks: uniq(succs[id]) }; }
+    // Open items, not milestones, whose direct needs are all merged or reached.
+    function ready() {
+      return nodes.filter(function (n) {
+        return n.status === "open" && n.kind !== "milestone" &&
+          preds[n.id].every(function (p) { return DONE[ids[p].status] === true; });
+      }).map(function (n) { return n.id; }).sort();
+    }
+    // The flagged nodes and both ends of every critical edge: a path often runs through a merged box
+    // or a milestone that carries no flag of its own.
+    function critNodes() {
+      var s = map();
+      nodes.forEach(function (n) { if (n.critical) { s[n.id] = true; } });
+      edges.forEach(function (e) { if (e.critical && has(ids, e.from) && has(ids, e.to)) { s[e.from] = true; s[e.to] = true; } });
+      return Object.keys(s).sort();
+    }
+    // What is lit for a view state {sel, direct, crit, ready, hide}. A node is lit when it passes every
+    // filter that is on; the selected box always stays lit. An edge is lit when both ends are, it is
+    // critical under "crit", and under "direct" it touches the selected box.
+    function view(st) {
+      var sel = st.sel && has(ids, st.sel) ? st.sel : null, tests = [], d = { needs: [], unblocks: [] };
+      if (sel) {
+        d = direct(sel);
+        var chain = setOf([sel].concat(st.direct ? d.needs.concat(d.unblocks) : walk(sel, preds).concat(walk(sel, succs))));
+        tests.push(function (id) { return chain[id] === true; });
+      }
+      if (st.crit) { var cs = setOf(critNodes()); tests.push(function (id) { return cs[id] === true; }); }
+      if (st.ready) { var rs = setOf(ready()); tests.push(function (id) { return rs[id] === true; }); }
+      var hide = st.hide || {};
+      if (Object.keys(hide).length) {
+        tests.push(function (id) { var n = ids[id]; return n.kind === "milestone" || hide[n.status] !== true; });
+      }
+      function on(id) { return tests.length === 0 || id === sel || tests.every(function (t) { return t(id); }); }
+      var lit = [], nearEdges = [];
+      edges.forEach(function (e, i) {
+        if (!has(ids, e.from) || !has(ids, e.to)) { return; }
+        var touches = sel !== null && (e.from === sel || e.to === sel);
+        if (on(e.from) && on(e.to) && (!st.crit || !!e.critical) && (!(sel && st.direct) || touches)) {
+          lit.push(i);
+          if (touches) { nearEdges.push(i); }
+        }
+      });
+      return {
+        any: tests.length > 0,
+        nodes: nodes.filter(function (n) { return on(n.id); }).map(function (n) { return n.id; }).sort(),
+        edges: lit,
+        near: d.needs.concat(d.unblocks).filter(on).filter(function (k, i, a) { return a.indexOf(k) === i; }).sort(),
+        nearEdges: nearEdges
+      };
+    }
+    return {
+      has: function (id) { return has(ids, id); },
+      needs: function (id) { return walk(id, preds); },
+      unblocks: function (id) { return walk(id, succs); },
+      // One hop only: on a storyline map every transitive chain is the whole map, and these still say something.
+      direct: direct,
+      ready: ready,
+      critical: function () {
+        return { nodes: critNodes(), edges: edges.map(function (e, i) { return e.critical ? i : -1; }).filter(function (i) { return i >= 0; }) };
+      },
+      view: view
+    };
+  }
+  // graph:end
+
+  var data;
+  try {
+    data = JSON.parse($("track").textContent);
+  } catch (err) {
+    $("app").innerHTML = '<p class="err">The track data could not be read: ' + esc(err.message) + "</p>";
+    return;
+  }
+
+  var byId = Object.create(null);
+  data.nodes.forEach(function (n) { byId[n.id] = n; });
+  var STATUS = { open: "open", in_progress: "in progress", merged: "merged", gap: "gap", reached: "reached" };
+
+  // Header
+  $("eyebrow").textContent = data.eyebrow + " · as of " + data.as_of;
+  $("title").textContent = data.title;
+  $("intro").innerHTML = fmt(data.intro);
+  $("map-intro").innerHTML = fmt(data.map_intro);
+  $("map-caption").innerHTML = fmt(data.map_caption);
+  $("steps-intro").innerHTML = fmt(data.steps_intro);
+  $("steps-note").innerHTML = fmt(data.steps_note || "");
+  $("decisions-intro").innerHTML = fmt(data.decisions_intro || "");
+
+  // Summary strip, computed from the data
+  function labels(list) { return list.map(function (n) { return n.label; }).join(", "); }
+  var builds = data.nodes.filter(function (n) { return n.kind === "build"; });
+  var merged = builds.filter(function (n) { return n.status === "merged"; });
+  var prog = data.nodes.filter(function (n) { return n.status === "in_progress"; });
+  var fixes = data.nodes.filter(function (n) { return n.kind === "fix" && n.status !== "merged"; });
+  var openGaps = data.gaps.filter(function (g) { return g.status === "open"; });
+  var carried = data.gaps.filter(function (g) { return g.status === "captured"; });
+  var tiles = [
+    { b: merged.length + " of " + builds.length, s: "builds merged: " + (labels(merged) || "none yet") },
+    { b: String(prog.length), s: prog.length ? "in progress: " + labels(prog) : "in progress: nothing started yet", cls: prog.length ? "prog" : "" },
+    { b: String(fixes.length), s: "fixes still open on the path: " + (labels(fixes) || "none") },
+    { b: String(openGaps.length), s: "gaps open; " + carried.length + " carried on issues, " + data.gaps.filter(function (g) { return g.status === "closed"; }).length + " closed", cls: openGaps.length ? "warn" : "" }
+  ];
+  $("strip").innerHTML = tiles.map(function (t) {
+    return '<div role="listitem" class="' + (t.cls || "") + '"><b>' + esc(t.b) + "</b><span>" + esc(t.s) + "</span></div>";
+  }).join("");
+
+  // The map
+  var shown = data.nodes.filter(function (n) { return n.map !== false; });
+  var maxRow = 0;
+  shown.forEach(function (n) { if (n.row > maxRow) { maxRow = n.row; } });
+  var W = X0 + (data.columns.length - 1) * COLW + NW + 16;
+  var H = Y0 + (maxRow + 1) * ROWH + 26;
+  function box(n) {
+    var x = X0 + n.col * COLW, y = Y0 + n.row * ROWH;
+    return { x: x, y: y, cx: x + NW / 2, cy: y + NH / 2, r: x + NW };
+  }
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "group" });
+  var defs = el("defs", {}, svg);
+  [["ah", "mk", 7], ["ahc", "mk-crit", 6], ["aho", "mk-owner", 7]].forEach(function (m) {
+    var mk = el("marker", { id: m[0], viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: m[2], markerHeight: m[2], orient: "auto-start-reverse" }, defs);
+    el("path", { "class": m[1], d: "M0,0 L10,5 L0,10 z" }, mk);
+  });
+  data.columns.forEach(function (c, i) {
+    el("text", { "class": "t-col", x: X0 + i * COLW + NW / 2, y: 26, "text-anchor": "middle" }, svg, c);
+  });
+  if (data.zone) {
+    var zx = X0 + data.zone.col * COLW - 8;
+    el("rect", { "class": "zone", x: zx, y: Y0 - 8, width: NW + 16, height: data.zone.rows * ROWH + 60, rx: 6 }, svg);
+    (data.zone.caption || []).forEach(function (line, i) {
+      el("text", { "class": "t-lbl", x: zx + 8 + NW / 2, y: Y0 + data.zone.rows * ROWH + 16 + i * 14, "text-anchor": "middle" }, svg, line);
+    });
+  }
+
+  var edgeLayer = el("g", {}, svg);
+  var nodeLayer = el("g", {}, svg);
+  // Each drawn path or label remembers the edges it stands for, so a view can light exactly those.
+  var edgeEls = [], nodeEls = Object.create(null);
+  function reg(item, idx) { edgeEls.push({ el: item, idx: idx }); return item; }
+  data.edges.forEach(function (e, i) { e._i = i; });
+  function edgeClass(e) {
+    if (e.style === "owner") { return ["e-dash", "url(#aho)"]; }
+    if (e.critical) { return ["e-crit", "url(#ahc)"]; }
+    return ["e", "url(#ah)"];
+  }
+
+  // Group the cross-column edges by target, then bus three or more from one source column.
+  var into = Object.create(null);
+  data.edges.forEach(function (e) {
+    var s = byId[e.from], t = byId[e.to];
+    if (!s || !t || s.map === false || t.map === false) { return; }
+    if (s.col === t.col) {
+      var sb = box(s), tb = box(t);
+      reg(el("path", { "class": edgeClass(e)[0], d: "M" + sb.cx + "," + (sb.y + NH) + " V" + (t.kind === "milestone" ? tb.y - 2 : tb.y) }, edgeLayer), [e._i]);
+      return;
+    }
+    (into[e.to] = into[e.to] || []).push(e);
+  });
+  Object.keys(into).forEach(function (tid) {
+    var t = byId[tid], tb = box(t), list = into[tid];
+    var groups = Object.create(null);
+    list.forEach(function (e) { var c = byId[e.from].col; (groups[c] = groups[c] || []).push(e); });
+    var chx = tb.x - 12;
+    // Edges routed one by one enter the target at their own height, and the one entering
+    // highest takes the channel furthest left, so no two lines cross on the way in.
+    var routed = [];
+    Object.keys(groups).forEach(function (c) { if (groups[c].length < 3) { routed = routed.concat(groups[c]); } });
+    var entry = Object.create(null);
+    var below = routed.filter(function (e) { return byId[e.from].row > t.row; }).sort(function (a, b) { return byId[a.from].row - byId[b.from].row; });
+    var above = routed.filter(function (e) { return byId[e.from].row < t.row; }).sort(function (a, b) { return byId[b.from].row - byId[a.from].row; });
+    routed.forEach(function (e) { entry[e.from] = { y: tb.cy, x: chx }; });
+    if (list.length > 1) {
+      below.forEach(function (e, i) { entry[e.from] = { y: tb.cy + 6 * (i + 1), x: chx - 6 * (below.length - 1 - i) }; });
+      above.forEach(function (e, i) { entry[e.from] = { y: tb.cy - 6 * (i + 1), x: chx - 6 * (above.length - 1 - i) }; });
+    }
+    Object.keys(groups).forEach(function (c) {
+      var g = groups[c];
+      if (g.length >= 3) {
+        var ys = g.map(function (e) { return box(byId[e.from]).cy; });
+        var lo = Math.min.apply(null, ys.concat([tb.cy])), hi = Math.max.apply(null, ys.concat([tb.cy]));
+        // One path per spoke, then the shared trunk and arrow: the same lines, each one selectable.
+        g.forEach(function (e) { var sb = box(byId[e.from]); reg(el("path", { "class": "e", d: "M" + sb.r + "," + sb.cy + " H" + chx }, edgeLayer), [e._i]); });
+        var all = g.map(function (e) { return e._i; });
+        reg(el("path", { "class": "e", d: "M" + chx + "," + lo + " V" + hi }, edgeLayer), all);
+        reg(el("path", { "class": "e", d: "M" + chx + "," + tb.cy + " H" + (tb.x - 2), "marker-end": "url(#ah)" }, edgeLayer), all);
+        g.forEach(function (e) {
+          if (e.bus_label) { reg(el("text", { "class": "t-lbl", x: chx + 6, y: lo - 10 }, edgeLayer, e.bus_label), all); }
+        });
+        return;
+      }
+      g.forEach(function (e) {
+        var s = byId[e.from], sb = box(s), ey = entry[e.from].y, ex = entry[e.from].x;
+        var cls = edgeClass(e);
+        var d = sb.cy === ey
+          ? "M" + sb.r + "," + sb.cy + " H" + (tb.x - 2)
+          : "M" + sb.r + "," + sb.cy + " H" + ex + " V" + ey + " H" + (tb.x - 2);
+        reg(el("path", { "class": cls[0], d: d, "marker-end": cls[1] }, edgeLayer), [e._i]);
+        if (e.label) { reg(el("text", { "class": "t-lbl", x: sb.r + 24, y: sb.cy - 6 }, edgeLayer, e.label), [e._i]); }
+      });
+    });
+  });
+
+  function issuesOf(n) { return n.issues && n.issues.length ? n.issues : (n.issue ? [n.issue] : []); }
+  // Boxes in reading order (column, then row), so Tab walks the map left to right.
+  shown.slice().sort(function (a, b) { return a.col - b.col || a.row - b.row; }).forEach(function (n) {
+    var b = box(n);
+    var st = STATUS[n.status] || n.status;
+    var g = el("g", { "class": "node", "data-id": n.id, tabindex: "0", role: "button", "aria-pressed": "false",
+      "aria-label": (n.label || n.id) + ", " + (n.name || "") + ", " + st + (n.critical ? ", critical path" : "") }, nodeLayer);
+    nodeEls[n.id] = g;
+    el("title", {}, g, (n.label || n.id) + ": " + (n.name || "") + " (" + st +
+      (issuesOf(n).length ? ", #" + issuesOf(n).join(", #") : "") + ")" + (n.headline ? ". " + n.headline.replace(/`|\*\*/g, "") : ""));
+    if (n.kind === "milestone") {
+      var my = b.y + 10;
+      el("polygon", { "class": n.status === "reached" ? "ms" : "ms-open", points: b.cx + "," + (my - 12) + " " + (b.cx + 12) + "," + my + " " + b.cx + "," + (my + 12) + " " + (b.cx - 12) + "," + my }, g);
+      el("text", { "class": "t-ms", x: b.cx, y: my + 32, "text-anchor": "middle" }, g, n.name);
+      if (n.sub) { el("text", { "class": "t-lbl", x: b.cx, y: my + 46, "text-anchor": "middle" }, g, n.sub); }
+      return;
+    }
+    var rc = "n", tc = "";
+    if (n.status === "merged") { rc = "n-done"; tc = " t-done"; }
+    else if (n.status === "gap") { rc = "n-owner"; tc = " t-owner"; }
+    else if (n.status === "in_progress") { rc = "n-prog"; tc = " t-prog"; }
+    else if (n.critical) { rc = "n-crit"; tc = " t-crit"; }
+    el("rect", { "class": rc, x: b.x, y: b.y, width: NW, height: NH, rx: 4 }, g);
+    el("text", { "class": "t-id" + tc, x: b.x + 10, y: b.y + 15 }, g, n.label + (n.status === "in_progress" ? " · now" : ""));
+    el("text", { "class": "t-name" + (n.status === "merged" ? " t-done" : ""), x: b.x + 10, y: b.y + 30 }, g, n.name);
+  });
+  svg.setAttribute("aria-label", "Dependency map for " + (data.title || "this track") + ". " + shown.filter(function (n) { return n.kind !== "milestone"; }).map(function (n) { return n.label + " (" + n.status.replace("_", " ") + ")"; }).join(", ") + ".");
+  $("map").appendChild(svg);
+
+  // Steps
+  function statusTag(n) {
+    if (n.status === "merged") { return '<span class="tag done">merged ' + esc(n.merged || "") + "</span>"; }
+    if (n.status === "in_progress") { return '<span class="tag prog">in progress</span>'; }
+    if (n.status === "gap") { return '<span class="tag gap">gap</span>'; }
+    return "";
+  }
+  $("steps").innerHTML = data.steps.map(function (st) {
+    var items = data.nodes.filter(function (n) { return n.step === st.id && n.kind !== "milestone"; });
+    var lis = items.map(function (n) {
+      var cls = n.status === "merged" ? "done" : n.status === "in_progress" ? "prog" : n.critical ? "crit" : "";
+      var tags = (n.tags || []).map(function (t) { return '<span class="tag ' + esc(t.k || "") + '">' + esc(t.t) + "</span>"; }).join(" ");
+      return '<li class="' + cls + '"><span class="id">' + esc(n.label) + "</span><div><b>" + fmt(n.headline || "") + "</b> " + fmt(n.desc || "") + " " + statusTag(n) + " " + tags + "</div></li>";
+    }).join("");
+    var ms = "";
+    if (st.milestone) {
+      var m = st.milestone;
+      ms = '<div class="milestone"><h3>' + fmt(m.title) + "</h3><p>" + fmt(m.text || "") + "</p>" +
+        (m.list ? "<ul>" + m.list.map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>" : "") +
+        (m.after ? "<p>" + fmt(m.after) + "</p>" : "") + "</div>";
+    }
+    var note = st.note ? '<p class="muted">' + fmt(st.note) + "</p>" : "";
+    return '<div class="step' + (st.done ? " done" : "") + '"><div class="when"><b>' + esc(st.title) + "</b><span>" + esc(st.sub || "") + '</span></div><div class="body">' +
+      (lis ? '<ul class="items">' + lis + "</ul>" : "") + note + ms + "</div></div>";
+  }).join("");
+
+  // Gaps, decisions, checks, off-path, log
+  var gapTag = { open: '<span class="tag gap">open</span>', captured: '<span class="tag crit">carried</span>', closed: '<span class="tag done">closed</span>' };
+  $("gaps").innerHTML = data.gaps.map(function (g) {
+    return '<div><span class="at">' + esc(g.id + " · " + g.title) + "</span><div><div>" + fmt(g.text) + " " + (gapTag[g.status] || "") + "</div>" +
+      (g.resolution ? '<div class="fix">' + fmt(g.resolution) + (g.where ? " On " + fmt(g.where) + "." : "") + "</div>" : "") + "</div></div>";
+  }).join("");
+  function rows(list) {
+    return list.map(function (r) { return '<div><span class="at">' + esc(r.at) + "</span><div>" + fmt(r.text) + "</div></div>"; }).join("");
+  }
+  $("decisions").innerHTML = rows(data.decisions || []);
+  $("checks").innerHTML = rows(data.checks || []);
+  $("offpath").innerHTML = (data.offpath || []).map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("");
+  $("log").innerHTML = rows((data.log || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (l) { return { at: l.date, text: l.text }; }));
+  $("footer").innerHTML = "<div>Sources: " + fmt(data.sources || "") + "</div><div>Drawn from this page's data block. Edit the data, never the drawing.</div>";
+
+  // Interaction, last, so a fault here leaves the whole page drawn. buildGraph's view()
+  // decides what is lit; this part only applies it and handles input.
+  try { interact(); } catch (err) { $("say-msg").textContent = "The map's controls are off: " + err.message; }
+
+  function interact() {
+    var G = buildGraph(data.nodes, data.edges);
+    var mapEl = $("map"), panel = $("panel");
+    var ZOOMS = [1, 1.25, 1.5, 2, 2.5];
+    var state = { sel: null, direct: false, crit: false, ready: false, hide: {}, zoom: 0 };
+    function setOf(list) { var s = Object.create(null); list.forEach(function (k) { s[k] = true; }); return s; }
+    function press(btn, on) { btn.setAttribute("aria-pressed", on ? "true" : "false"); }
+    function chipButtons() { return Array.prototype.slice.call(document.querySelectorAll(".chips button")); }
+    function label(id) { return byId[id].label || id; }
+
+    function issueLinks(n) {
+      return issuesOf(n).map(function (k) { return issueLink(data.issue_url, k); }).join(" ");
+    }
+    function chip(id, near) {
+      var n = byId[id];
+      return '<li><button type="button"' + (near ? ' class="near"' : "") + ' data-go="' + esc(id) + '"><span class="mono">' + esc(n.label || id) + "</span>" + esc(n.name || "") +
+        " " + (statusTag(n) || "") + (n.map === false ? ' <span class="tag">off the map</span>' : "") + "</button></li>";
+    }
+    // The panel is drawn when the selection changes, never on a toggle, so an open list stays open.
+    function renderPanel() {
+      if (!state.sel) { panel.hidden = true; panel.innerHTML = ""; return; }
+      var n = byId[state.sel], needs = G.needs(n.id), unb = G.unblocks(n.id), d = G.direct(n.id);
+      // Direct links first; the rest of the chain folds away, since on a storyline map it is everything.
+      function list(direct, all, further) {
+        if (!all.length) { return '<p class="none">nothing</p>'; }
+        var near = setOf(direct), rest = all.filter(function (k) { return near[k] !== true; });
+        return '<ul class="chain">' + direct.map(function (k) { return chip(k, true); }).join("") + "</ul>" +
+          (rest.length ? "<details><summary>" + rest.length + " more, " + further + '</summary><ul class="chain">' +
+            rest.map(function (k) { return chip(k, false); }).join("") + "</ul></details>" : "");
+      }
+      function head(word, direct, all) { return "<h3>" + word + " — " + direct.length + " direct, " + all.length + " in all</h3>"; }
+      panel.innerHTML = '<div class="top"><div><span class="lbl">' + esc(n.label || n.id) + "</span><b>" + esc(n.name || "") + "</b> " +
+        (statusTag(n) || '<span class="tag">' + esc(STATUS[n.status] || n.status) + "</span>") + (n.critical ? ' <span class="tag crit">critical</span>' : "") +
+        " " + issueLinks(n) + '</div><button type="button" data-go="">Clear</button></div>' +
+        (n.headline || n.desc ? "<p><b>" + fmt(n.headline || "") + "</b> " + fmt(n.desc || "") + "</p>" : "") +
+        head("Needs", d.needs, needs) + list(d.needs, needs, "further upstream") +
+        head("Unblocks", d.unblocks, unb) + list(d.unblocks, unb, "further downstream");
+      panel.hidden = false;
+    }
+    // One live line, in three parts: the selection, the ready list and a passing message. A part is
+    // rewritten only when its text changes, so a screen reader does not repeat it on every toggle.
+    function put(id, text) { var e = $(id); if (e.textContent !== text) { e.textContent = text; } }
+    function announce() {
+      var s = state.sel, d = s ? G.direct(s) : null;
+      put("say-sel", s ? label(s) + " selected: needs " + G.needs(s).length + " (" + d.needs.length + " direct), unblocks " +
+        G.unblocks(s).length + " (" + d.unblocks.length + " direct)." : "");
+      var r = G.ready();
+      put("say-ready", !state.ready ? "" : r.length ? "Ready next: " + r.map(label).join(", ") + "." : "Nothing is ready: every open item still needs something.");
+    }
+
+    // The hash carries the selected box only, as a plain #<id>, so a copied link opens on that box and
+    // the toggles stay in the page. A hash this page did not write is left alone.
+    function hashable(id) { return /^[A-Za-z0-9-]+$/.test(id); }
+    function currentHash() { return String(location.hash || "").replace(/^#/, ""); }
+    function writeHash() {
+      var want = state.sel && hashable(state.sel) ? state.sel : "";
+      var now = currentHash();
+      if (now === want || (!want && !(hashable(now) && G.has(now)))) { return; }
+      try { history.replaceState(null, "", want ? "#" + want : location.href.split("#")[0]); } catch (err) { /* a sandboxed frame may refuse */ }
+    }
+    // Reads a plain #<id>, or, where the page is opened as a file, #node=<id>&direct&crit&ready&hide=..&zoom=..
+    function readHash() {
+      var h = Object.create(null), raw = currentHash();
+      if (raw && raw.indexOf("=") < 0 && raw.indexOf("&") < 0) { h.node = raw; return h; }
+      raw.split("&").forEach(function (kv) {
+        if (!kv) { return; }
+        var i = kv.indexOf("=");
+        try { h[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? "1" : decodeURIComponent(kv.slice(i + 1)); } catch (err) { /* ignore a malformed part */ }
+      });
+      return h;
+    }
+
+    function apply(selChanged) {
+      var v = G.view(state);
+      var lit = setOf(v.nodes), litE = setOf(v.edges), nearN = setOf(v.near), nearE = setOf(v.nearEdges);
+      Object.keys(nodeEls).forEach(function (id) {
+        var g = nodeEls[id];
+        g.classList.toggle("dim", v.any && lit[id] !== true);
+        g.classList.toggle("sel", id === state.sel);
+        g.classList.toggle("near", nearN[id] === true);
+        g.setAttribute("aria-pressed", id === state.sel ? "true" : "false");
+      });
+      edgeEls.forEach(function (x) {
+        var o = x.idx.some(function (i) { return litE[i] === true; });
+        x.el.classList.toggle("dim", v.any && !o);
+        x.el.classList.toggle("lit", !!state.sel && o);
+        x.el.classList.toggle("near", x.idx.some(function (i) { return nearE[i] === true; }));
+      });
+      if (selChanged) { renderPanel(); }
+      announce();
+      writeHash();
+    }
+
+    function reveal(g) {
+      var r = g.getBoundingClientRect(), m = mapEl.getBoundingClientRect();
+      if (r.left < m.left || r.right > m.right) { mapEl.scrollLeft += (r.left + r.width / 2) - (m.left + m.width / 2); }
+      if (r.top < m.top || r.bottom > m.bottom) { mapEl.scrollTop += (r.top + r.height / 2) - (m.top + m.height / 2); }
+    }
+    function select(id, focus) {
+      var next = id && G.has(id) ? id : null, changed = next !== state.sel;
+      state.sel = next;
+      $("say-msg").textContent = "";
+      apply(changed);
+      var g = state.sel && nodeEls[state.sel];
+      if (g) { reveal(g); if (focus) { g.focus({ preventScroll: true }); } }
+    }
+    // Clearing the selection hands focus back to the box that was selected, so the keyboard keeps its place.
+    function clearSelection() {
+      var prev = state.sel;
+      select(null, false);
+      var a = document.activeElement;
+      if (prev && nodeEls[prev] && (!a || a === document.body || panel.contains(a))) { nodeEls[prev].focus({ preventScroll: true }); }
+    }
+
+    function hover(id, on) {
+      edgeEls.forEach(function (x) {
+        if (x.idx.some(function (i) { return data.edges[i].from === id || data.edges[i].to === id; })) { x.el.classList.toggle("hov", on); }
+      });
+    }
+    var drag = null, dragged = false;
+    Object.keys(nodeEls).forEach(function (id) {
+      var g = nodeEls[id];
+      g.addEventListener("click", function (ev) { ev.stopPropagation(); if (!dragged) { select(state.sel === id ? null : id, false); } });
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(state.sel === id ? null : id, false); }
+      });
+      g.addEventListener("mouseenter", function () { hover(id, true); });
+      g.addEventListener("mouseleave", function () { hover(id, false); });
+      g.addEventListener("focus", function () { hover(id, true); });
+      g.addEventListener("blur", function () { hover(id, false); });
+    });
+    svg.addEventListener("click", function () { if (!dragged && state.sel) { select(null, false); } });
+    panel.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-go]");
+      if (!b) { return; }
+      var go = b.getAttribute("data-go");
+      if (go) { select(go, true); } else { clearSelection(); }
+    });
+    // Escape clears the selection only; the toggles stay as they are, and Clear resets them.
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && state.sel) { clearSelection(); } });
+
+    $("t-direct").addEventListener("click", function () { state.direct = !state.direct; press(this, state.direct); apply(false); });
+    $("t-crit").addEventListener("click", function () { state.crit = !state.crit; press(this, state.crit); apply(false); });
+    $("t-ready").addEventListener("click", function () { state.ready = !state.ready; press(this, state.ready); apply(false); });
+    chipButtons().forEach(function (b) {
+      b.addEventListener("click", function () {
+        var st = b.getAttribute("data-st");
+        if (state.hide[st]) { delete state.hide[st]; } else { state.hide[st] = true; }
+        press(b, !state.hide[st]);
+        apply(false);
+      });
+    });
+
+    // Find: an issue number, a label or a word of a box's name.
+    var dl = $("find-list");
+    shown.forEach(function (n) { if (n.kind !== "milestone") { var o = document.createElement("option"); o.value = n.label; dl.appendChild(o); } });
+    function lookup(q) {
+      q = String(q || "").trim().replace(/^#/, "").toLowerCase();
+      if (!q) { return null; }
+      var all = data.nodes, i, n;
+      for (i = 0; i < all.length; i++) {
+        n = all[i];
+        if (issuesOf(n).map(function (k) { return String(k).replace(/^#/, ""); }).indexOf(q) >= 0) { return n.id; }
+      }
+      for (i = 0; i < all.length; i++) { n = all[i]; if (String(n.label || "").toLowerCase() === q || String(n.id).toLowerCase() === q) { return n.id; } }
+      for (i = 0; i < all.length; i++) { n = all[i]; if ((String(n.label || "") + " " + String(n.name || "")).toLowerCase().indexOf(q) >= 0) { return n.id; } }
+      return null;
+    }
+    $("find").addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter") { return; }
+      ev.preventDefault();
+      var id = lookup(this.value);
+      if (id) { select(id, true); } else { $("say-msg").textContent = "No box matches “" + this.value.trim() + "”."; }
+    });
+    $("find").addEventListener("input", function () {
+      var v = this.value;
+      if (shown.some(function (n) { return n.label === v; })) { select(lookup(v), false); }
+    });
+
+    // Zoom keeps the view's centre; drag pans when the map is larger than its frame.
+    function setZoom(i) {
+      state.zoom = Math.max(0, Math.min(ZOOMS.length - 1, i));
+      var z = ZOOMS[state.zoom];
+      svg.style.width = (100 * z) + "%";
+      svg.style.minWidth = (880 * z) + "px";
+      mapEl.classList.toggle("zoomed", z > 1);
+      $("z-fit").textContent = z === 1 ? "Fit" : Math.round(z * 100) + "%";
+    }
+    function zoomBy(d) {
+      var cx = (mapEl.scrollLeft + mapEl.clientWidth / 2) / (mapEl.scrollWidth || 1);
+      var cy = (mapEl.scrollTop + mapEl.clientHeight / 2) / (mapEl.scrollHeight || 1);
+      setZoom(state.zoom + d);
+      mapEl.scrollLeft = cx * mapEl.scrollWidth - mapEl.clientWidth / 2;
+      mapEl.scrollTop = cy * mapEl.scrollHeight - mapEl.clientHeight / 2;
+    }
+    $("z-in").addEventListener("click", function () { zoomBy(1); });
+    $("z-out").addEventListener("click", function () { zoomBy(-1); });
+    $("z-fit").addEventListener("click", function () { setZoom(0); });
+    function endDrag() {
+      if (!drag) { return; }
+      drag = null;
+      mapEl.classList.remove("dragging");
+      setTimeout(function () { dragged = false; }, 0);
+    }
+    mapEl.addEventListener("pointerdown", function (ev) {
+      dragged = false;
+      if (ev.button !== 0 || ev.pointerType === "touch" || ev.target.closest(".node")) { return; }
+      drag = { x: ev.clientX, y: ev.clientY, l: mapEl.scrollLeft, t: mapEl.scrollTop };
+    });
+    window.addEventListener("pointermove", function (ev) {
+      if (!drag) { return; }
+      if ((ev.buttons & 1) === 0) { endDrag(); return; }   // the button was released where no pointerup reached us
+      var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!dragged && Math.abs(dx) + Math.abs(dy) < 5) { return; }
+      dragged = true;
+      mapEl.classList.add("dragging");
+      mapEl.scrollLeft = drag.l - dx;
+      mapEl.scrollTop = drag.t - dy;
+    });
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    $("t-clear").addEventListener("click", function () {
+      var hadSel = state.sel !== null;
+      state = { sel: null, direct: false, crit: false, ready: false, hide: {}, zoom: 0 };
+      press($("t-direct"), false); press($("t-crit"), false); press($("t-ready"), false);
+      chipButtons().forEach(function (b) { press(b, true); });
+      setZoom(0); $("say-msg").textContent = ""; $("find").value = "";
+      apply(hadSel);
+    });
+
+    // A link can carry the view (see readHash). Only an id the map knows is taken.
+    var h0 = readHash();
+    if (h0.direct) { state.direct = true; press($("t-direct"), true); }
+    if (h0.crit) { state.crit = true; press($("t-crit"), true); }
+    if (h0.ready) { state.ready = true; press($("t-ready"), true); }
+    if (h0.hide) {
+      h0.hide.split(",").forEach(function (st) {
+        chipButtons().forEach(function (b) { if (b.getAttribute("data-st") === st) { state.hide[st] = true; press(b, false); } });
+      });
+    }
+    if (h0.zoom && ZOOMS.indexOf(+h0.zoom) > 0) { setZoom(ZOOMS.indexOf(+h0.zoom)); }
+    state.sel = h0.node && G.has(h0.node) ? h0.node : null;
+    apply(true);
+    if (state.sel && nodeEls[state.sel]) { reveal(nodeEls[state.sel]); }
+    window.addEventListener("hashchange", function () {
+      var id = readHash().node || null;
+      if (id !== state.sel && (id === null || G.has(id))) { select(id, false); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

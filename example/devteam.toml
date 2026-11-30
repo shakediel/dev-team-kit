@@ -1,0 +1,146 @@
+# The worked example's team: the kit's six seats, extended. Two implementers (backend, mobile) and two
+# domain experts (sleep, legal), each a copied prompt with its scope or field filled in, plus the kit's
+# architect, scrum, data and QA seats unchanged (their prompts are ../agents/*.md).
+
+forbidden_tools = ["deploy", "payment"]
+
+# Every design goes to both experts and to data before the live map reaches the owner.
+design_reads = ["consult_sleep", "consult_legal", "consult_data"]
+
+[seats.dev-architect]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = "High-level design, the task breakdown, conformance; renders the dev map; writes the dev blog."
+
+[seats.dev-scrum]
+model = "sonnet"
+tools = ["Read", "Grep", "Glob", "Edit", "Bash", "Agent"]
+why = "The board and the gate; the charter handshake; the track map."
+
+[seats.dev-data]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Bash", "Agent"]
+why = "Aggregation, missing data, and whether a forecast's test is valid: the holdout, the baseline, power."
+
+[seats.dev-qa]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = "Owns the whole test system, in a context separate from both implementers."
+
+[seats.dev-implementer-backend]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = "Writes the backend: the metrics, the history store, the forecasts and the endpoint (src/briefing/)."
+
+[seats.dev-implementer-mobile]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
+why = "Writes the phone app: the wake-up trigger and the briefing screen (mobile/)."
+
+[seats.dev-domain-sleep]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Agent"]
+why = "Sleep science: stages, awakenings, what a sleep score may weigh, and over what denominator."
+
+[seats.dev-domain-legal]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Agent"]
+why = "Health-data privacy and consent, and wording that must not read as medical advice."
+
+[[steps]]
+id = "charter_handshake"
+owners = ["dev-scrum", "dev-architect"]
+what = "Scrum and the architect iterate the charter into the committed charter doc; the card moves to In progress."
+
+[[steps]]
+id = "live_map"
+owners = ["dev-architect"]
+what = "The architect renders the task's dev map: before code, and again at PR time."
+
+[[steps]]
+id = "owner_sanity_check"
+owners = ["owner"]
+what = "The owner reads the map and says whether the shape of the change is right."
+
+[[steps]]
+id = "implementation"
+owners = ["dev-implementer-backend", "dev-implementer-mobile"]
+what = "The implementer for the platform writes the code against a design it did not author."
+
+[[steps]]
+id = "consult_sleep"
+owners = ["dev-domain-sleep"]
+what = "The sleep read, on the design before the map and on the code as it lands."
+
+[[steps]]
+id = "consult_legal"
+owners = ["dev-domain-legal"]
+what = "The legal read: consent for every piece of data used, and wording that gives no medical advice."
+
+[[steps]]
+id = "consult_data"
+owners = ["dev-data"]
+what = "The data read: aggregation, missing data, and whether a forecast's test is valid."
+
+[[steps]]
+id = "qa"
+owners = ["dev-qa"]
+what = "QA designs and runs the tests, failing first, in a separate context from the implementers."
+
+[[steps]]
+id = "conformance"
+owners = ["dev-architect"]
+what = "The architect judges whether the implementation matches the design."
+
+[[steps]]
+id = "pr_review"
+owners = ["dev-implementer-backend", "dev-implementer-mobile"]
+what = "Open the pull request and work the review to green CI."
+
+[[steps]]
+id = "squash_merge"
+owners = ["dev-scrum"]
+what = "Squash-merge once CI is green and the review has converged."
+
+[[steps]]
+id = "gate"
+owners = ["dev-scrum"]
+what = "The gate: the definition of done, item by item, on evidence."
+
+[[steps]]
+id = "dev_blog"
+owners = ["dev-architect"]
+what = "The dev blog entry, with every consult decision."
+
+[paths]
+agents = ".claude/agents"
+charters = "charters"
+dev_maps = "dev-maps"
+tracks = "tracks"
+loop_log = "dev-loop-log.md"
+dev_blog = "dev-blog.md"
+
+[tracker]
+kind = "github-projects"
+project_number = 0
+project_owner = ""
+project_id = ""
+status_field_id = ""
+
+[tracker.status_options]
+in_progress = ""
+done = ""
+
+[map]
+source_root = "src"
+universe = [
+  "briefing.wake",
+  "briefing.consent",
+  "briefing.sleep.metrics",
+  "briefing.history.store",
+  "briefing.forecast.heart_rate",
+  "briefing.forecast._model",
+  "briefing.forecast.traffic",
+  "briefing.api.endpoint",
+]
+panel = "devmap_panels:private_imports"

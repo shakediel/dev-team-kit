@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 302" width="880" height="302" role="img" aria-label="Where the worked example's 11 catches landed in the loop: 7 before any code was written, 4 after." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>Where the worked example's 11 catches landed in the loop: 7 before any code was written, 4 after.</title>
+<defs><marker id="arrow-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#656c76"/></marker></defs>
+<path d="M10,28 V22 H374 V28" fill="none" stroke="#656c76" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="192" y="15" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-weight="600">before any code: 7 catches</tspan></text>
+<path d="M382,28 V22 H870 V28" fill="none" stroke="#656c76" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="626" y="15" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3" font-weight="600">after the code exists: 4 catches</tspan></text>
+<path d="M68,64 H842" fill="none" stroke="#656c76" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<text x="68" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">handshake</tspan></text>
+<circle cx="68" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="254" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">design reads</tspan></text>
+<circle cx="254" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="440" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">tests first</tspan></text>
+<circle cx="440" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="564" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">conformance</tspan></text>
+<circle cx="564" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="688" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">PR-time map</tspan></text>
+<circle cx="688" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="812" y="50" font-size="12.5" text-anchor="middle"><tspan fill="#e6edf3">the gate</tspan></text>
+<circle cx="812" cy="64" r="4" fill="#0d1117" stroke="#e6edf3" stroke-width="1.5"/>
+<rect x="10" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="10" y="84" width="116" height="56" rx="6" fill="#d2a8ff" stroke="#d2a8ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="19" y="101" font-size="12" text-anchor="start"><tspan fill="#d2a8ff" font-weight="600">T5 · scrum</tspan></text>
+<text x="19" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">legal read</tspan></text>
+<text x="19" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">left out</tspan></text>
+<rect x="134" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="134" y="84" width="116" height="56" rx="6" fill="#7ee787" stroke="#7ee787" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="143" y="101" font-size="12" text-anchor="start"><tspan fill="#7ee787" font-weight="600">T1 · sleep</tspan></text>
+<text x="143" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">fired on the</tspan></text>
+<text x="143" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">first awakening</tspan></text>
+<rect x="258" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="258" y="84" width="116" height="56" rx="6" fill="#7ee787" stroke="#7ee787" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="267" y="101" font-size="12" text-anchor="start"><tspan fill="#7ee787" font-weight="600">T2 · sleep</tspan></text>
+<text x="267" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">divided by time</tspan></text>
+<text x="267" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">in bed</tspan></text>
+<rect x="134" y="148" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="134" y="148" width="116" height="56" rx="6" fill="#ff9bce" stroke="#ff9bce" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="143" y="165" font-size="12" text-anchor="start"><tspan fill="#ff9bce" font-weight="600">T2 · data</tspan></text>
+<text x="143" y="181" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">charging nights</tspan></text>
+<text x="143" y="195" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">counted as zero</tspan></text>
+<rect x="258" y="148" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="258" y="148" width="116" height="56" rx="6" fill="#ff9bce" stroke="#ff9bce" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="267" y="165" font-size="12" text-anchor="start"><tspan fill="#ff9bce" font-weight="600">T4 · data</tspan></text>
+<text x="267" y="181" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">scored on</tspan></text>
+<text x="267" y="195" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">shuffled days</tspan></text>
+<rect x="134" y="212" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="134" y="212" width="116" height="56" rx="6" fill="#7ee787" stroke="#7ee787" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="143" y="229" font-size="12" text-anchor="start"><tspan fill="#7ee787" font-weight="600">T5 · legal</tspan></text>
+<text x="143" y="245" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">location used</tspan></text>
+<text x="143" y="259" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">without consent</tspan></text>
+<rect x="258" y="212" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="258" y="212" width="116" height="56" rx="6" fill="#7ee787" stroke="#7ee787" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="267" y="229" font-size="12" text-anchor="start"><tspan fill="#7ee787" font-weight="600">T6 · legal</tspan></text>
+<text x="267" y="245" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">wording read as</tspan></text>
+<text x="267" y="259" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">medical advice</tspan></text>
+<rect x="382" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="382" y="84" width="116" height="56" rx="6" fill="#e3b341" stroke="#e3b341" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="391" y="101" font-size="12" text-anchor="start"><tspan fill="#e3b341" font-weight="600">T4 · QA</tspan></text>
+<text x="391" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">a fixture that</tspan></text>
+<text x="391" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">could never fail</tspan></text>
+<rect x="506" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="506" y="84" width="116" height="56" rx="6" fill="#79c0ff" stroke="#79c0ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="515" y="101" font-size="12" text-anchor="start"><tspan fill="#79c0ff" font-weight="600">T2 · architect</tspan></text>
+<text x="515" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">a weight change</tspan></text>
+<text x="515" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">nobody decided</tspan></text>
+<rect x="630" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="630" y="84" width="116" height="56" rx="6" fill="#ffa657" stroke="#ffa657" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="639" y="101" font-size="12" text-anchor="start"><tspan fill="#ffa657" font-weight="600">T6 · owner</tspan></text>
+<text x="639" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">a private import</tspan></text>
+<text x="639" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">across packages</tspan></text>
+<rect x="754" y="84" width="116" height="56" rx="6" fill="#0d1117" stroke="none" stroke-width="1"/>
+<rect x="754" y="84" width="116" height="56" rx="6" fill="#d2a8ff" stroke="#d2a8ff" stroke-width="1.2" fill-opacity="0.2"/>
+<text x="763" y="101" font-size="12" text-anchor="start"><tspan fill="#d2a8ff" font-weight="600">T4 · scrum</tspan></text>
+<text x="763" y="117" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">a claim with</tspan></text>
+<text x="763" y="131" font-size="11.5" text-anchor="start"><tspan fill="#e6edf3">no number</tspan></text>
+<text x="10" y="294" font-size="11.5" text-anchor="start"><tspan fill="#9198a1" font-weight="600">T3, the history store: </tspan><tspan fill="#9198a1">every read declared, nothing found (the cheap path).</tspan></text>
+</svg>

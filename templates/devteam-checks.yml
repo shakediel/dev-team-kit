@@ -1,0 +1,31 @@
+# devteam checks: copy to .github/workflows/devteam-checks.yml in your repository.
+#
+# On every pull request it runs `python -m devteam check-all`: every charter's storyline and design
+# reads, the roster against the agent files, and every track page. It exits non-zero on any problem,
+# so the checks are enforced here, not only when a seat is told to run them.
+#
+# It assumes the devteam/ package was copied into your repository (the kit's quick start), so it needs
+# no install step and no network beyond the checkout. If you installed the package with pip instead, add
+# a step before the check that installs it the same way.
+#
+# If your devteam.toml is not at the repository root, add `--config path/to/devteam.toml`, and point its
+# [paths] at the repository-root folders with `../` (Claude Code reads the seats from the repository
+# root's .claude/agents). A folder that is not found fails the check, so a typo cannot switch it off.
+
+name: devteam checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  devteam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the charters, the roster and the track pages
+        run: python -m devteam check-all
