@@ -73,6 +73,21 @@ def test_check_passes_a_clean_charter_and_fails_an_absent_read(project):
     assert code == 1 and "consult_domain: ABSENT" in out
 
 
+def test_check_holds_the_reviews_below_the_code_and_names_an_absent_one(project):
+    (project / "devteam.toml").write_text(minimal_toml(head='reviews = ["conformance", "code_review"]'),
+                                          encoding="utf-8")
+    reviewed = CLEAN + "| S6 | `dev-builder` | Build it. | implementation | declared |\n" \
+                       "| S7 | `dev-lead` | The review. | conformance, code_review | declared |\n"
+    (project / "ok.md").write_text(reviewed, encoding="utf-8")
+    code, out, _ = run(["check", "ok.md"], project)
+    assert code == 0 and "reviews in place (conformance, code_review)" in out
+    (project / "bad.md").write_text(reviewed.replace("conformance, code_review", "conformance"), encoding="utf-8")
+    code, out, _ = run(["check", "bad.md"], project)
+    assert code == 1 and "code_review: ABSENT" in out
+    code, out, _ = run(["check-all"], project)   # the project's own T1 has no review rows
+    assert code == 1 and "T1.md: conformance: ABSENT" in out and "T1.md: code_review: ABSENT" in out
+
+
 def test_check_reports_a_storyline_error_as_exit_1(project):
     (project / "bad.md").write_text(HEADER + "\n| S1 | dev-lead | x | qa | declared |\n", encoding="utf-8")
     code, out, err = run(["check", "bad.md"], project)

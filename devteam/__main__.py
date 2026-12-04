@@ -1,6 +1,7 @@
 """The devteam command line.
 
-    python -m devteam check <charter>            the storyline parses, and the design reads sit above the map
+    python -m devteam check <charter>            the storyline parses, the design reads sit above the map,
+                                                 and the reviews sit below the code
     python -m devteam roster [agents_dir]        each agent file's grant matches its devteam.toml entry
     python -m devteam map --task T --phase P --charter C (--base B [--branch BR] | --delta-file F)
                                                  render the dev map receipt
@@ -23,7 +24,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Sequence
 
-from devteam.checks import design_read_problems, roster_problems
+from devteam.checks import design_read_problems, review_problems, roster_problems
 from devteam.config import Config, ConfigError, load_config, read_text
 from devteam.devmap import (DevMapError, charter_label, git_delta, git_dep_graph, read_delta_file,
                             receipt_path, render_map, source_prefix, tree_dep_graph, write_receipt)
@@ -41,10 +42,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="path to devteam.toml (default: ./devteam.toml)")
 
     parser = argparse.ArgumentParser(prog="python -m devteam",
-                                     description="Checks and receipts for a six-seat AI dev team.")
+                                     description="Checks and receipts for a seven-seat AI dev team.")
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
 
-    check = sub.add_parser("check", parents=[config], help="check one charter's storyline and design reads")
+    check = sub.add_parser("check", parents=[config], help="check one charter's storyline, design reads and reviews")
     check.add_argument("charter", help="path to the charter (markdown with a storyline table)")
 
     roster = sub.add_parser("roster", parents=[config], help="hold the agent files to the roster")
@@ -104,9 +105,10 @@ def _shown(path: Path, base: Path) -> str:
 
 def _charter_problems(text: str, config: Config) -> List[str]:
     try:
-        return design_read_problems(parse_storyline(text, config), config)
+        storyline = parse_storyline(text, config)
     except StorylineError as err:
         return [str(err)]
+    return design_read_problems(storyline, config) + review_problems(storyline, config)
 
 
 # --- the commands ----------------------------------------------------------------------------------
@@ -120,7 +122,8 @@ def _check(args) -> int:
     if problems:
         return 1
     reads = ", ".join(config.design_reads) or "none configured"
-    print(f"{name}: storyline parses; design reads in place ({reads})")
+    reviews = ", ".join(config.reviews) or "none configured"
+    print(f"{name}: storyline parses; design reads in place ({reads}); reviews in place ({reviews})")
     return 0
 
 

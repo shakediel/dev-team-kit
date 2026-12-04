@@ -9,9 +9,9 @@ KIT_ROOT = Path(__file__).resolve().parent.parent
 
 #: The template loop, in order. Written out here, not read from the template, so a test can hold the
 #: template to it: the check and the thing checked need separate sources.
-TWELVE = (
+THIRTEEN = (
     "charter_handshake", "live_map", "owner_sanity_check", "implementation", "consult_domain",
-    "consult_data", "qa", "conformance", "pr_review", "squash_merge", "gate", "dev_blog",
+    "consult_data", "qa", "conformance", "code_review", "pr_review", "squash_merge", "gate", "dev_blog",
 )
 
 _OWNERS = {
@@ -22,8 +22,8 @@ _OWNERS = {
 }
 
 
-def minimal_toml(head: str = "", tail: str = "", steps=TWELVE) -> str:
-    """A valid devteam.toml with two seats and the twelve steps. `head` goes above the first table
+def minimal_toml(head: str = "", tail: str = "", steps=THIRTEEN) -> str:
+    """A valid devteam.toml with two seats and the thirteen steps. `head` goes above the first table
     (where top-level keys must sit in TOML), `tail` after the last."""
     parts = [head, "",
              "[seats.dev-lead]", 'model = "opus"', 'tools = ["Read", "Grep", "Edit"]', 'why = "Leads the design."', "",

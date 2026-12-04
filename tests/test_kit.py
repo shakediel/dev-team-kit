@@ -5,14 +5,18 @@ import pytest
 
 from conftest import KIT_ROOT
 from devteam.__main__ import build_parser
-from devteam.checks import design_read_problems, roster_problems
+from devteam.checks import design_read_problems, review_problems, roster_problems
 from devteam.config import load_config
 from devteam.storyline import ABSENT, SKIPPED, parse_storyline
 from helpers import documented_commands, image_sources, parse_error, relative_links
 
 TEMPLATE_CONFIG = KIT_ROOT / "templates" / "devteam.toml"
 SEATS = KIT_ROOT / "agents"
-SIX = ("dev-architect", "dev-scrum", "dev-domain-expert", "dev-data", "dev-implementer", "dev-qa")
+SEVEN = ("dev-architect", "dev-scrum", "dev-domain-expert", "dev-data", "dev-implementer", "dev-qa",
+         "dev-code-reviewer")
+#: The code-quality principles the team holds code to. The implementer writes to them and the code reviewer
+#: reviews against them, so both prompts must name every one.
+PRINCIPLES = ("clean code", "modularity", "separation of concerns", "design patterns", "reusability")
 
 
 def documents():
@@ -24,12 +28,12 @@ def documents():
     return found
 
 
-def test_the_six_seats_pass_the_template_roster():
-    assert sorted(p.stem for p in SEATS.glob("*.md")) == sorted(SIX)
+def test_the_seven_seats_pass_the_template_roster():
+    assert sorted(p.stem for p in SEATS.glob("*.md")) == sorted(SEVEN)
     assert roster_problems(load_config(TEMPLATE_CONFIG), SEATS) == []
 
 
-@pytest.mark.parametrize("seat", SIX)
+@pytest.mark.parametrize("seat", SEVEN)
 def test_every_seat_states_its_handback_and_checkpoint(seat):
     text = (SEATS / f"{seat}.md").read_text(encoding="utf-8")
     assert [m for m in ("Consults:", "CHECKPOINT", "80 tool calls") if m not in text] == []
@@ -44,12 +48,34 @@ def test_the_domain_expert_has_a_field_section_to_fill():
     assert "\n## Your field\n" in (SEATS / "dev-domain-expert.md").read_text(encoding="utf-8")
 
 
-def test_the_template_charter_parses_and_its_design_reads_are_in_place():
+def test_the_template_charter_parses_and_its_design_reads_and_reviews_are_in_place():
     cfg = load_config(TEMPLATE_CONFIG)
     story = parse_storyline((KIT_ROOT / "templates" / "charter.md").read_text(encoding="utf-8"), cfg)
     assert design_read_problems(story, cfg) == []
+    assert review_problems(story, cfg) == []
     assert [step for step, state in story.states.items() if state == ABSENT] == []
     assert any(state == SKIPPED for state in story.states.values())
+
+
+def test_the_template_review_is_one_row_with_two_personas():
+    cfg = load_config(TEMPLATE_CONFIG)
+    story = parse_storyline((KIT_ROOT / "templates" / "charter.md").read_text(encoding="utf-8"), cfg)
+    rows = [row for row in story.rows if set(cfg.reviews) & set(row.loop_steps)]
+    assert [(set(row.loop_steps), set(row.owners)) for row in rows] == [
+        ({"conformance", "code_review"}, {"dev-architect", "dev-code-reviewer"})]
+
+
+@pytest.mark.parametrize("seat", ("dev-implementer", "dev-code-reviewer"))
+def test_the_seats_that_write_and_review_code_name_every_principle(seat):
+    text = (SEATS / f"{seat}.md").read_text(encoding="utf-8").lower()
+    assert [p for p in PRINCIPLES if p not in text] == []
+
+
+def test_the_template_definition_of_done_asks_for_both_review_verdicts():
+    charter = (KIT_ROOT / "templates" / "charter.md").read_text(encoding="utf-8")
+    done = charter.split("## Definition of done", 1)[1].split("\n## ", 1)[0]
+    assert "`dev-code-reviewer`" in done and "`dev-architect`" in done
+    assert "\n## Review records\n" in charter
 
 
 def test_every_documented_command_parses():

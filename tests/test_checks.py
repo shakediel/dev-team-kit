@@ -2,8 +2,9 @@
 
 import pytest
 
-from conftest import TWELVE, make_config, minimal_toml
-from devteam.checks import DESIGN_ANCHORS, agent_frontmatter, design_read_problems, roster_problems
+from conftest import THIRTEEN, make_config, minimal_toml
+from devteam.checks import (DESIGN_ANCHORS, REVIEW_ANCHOR, agent_frontmatter, design_read_problems,
+                            review_problems, roster_problems)
 from devteam.storyline import parse_storyline
 
 HEADER = "| Step | Owner | What | Loop step | Loop-step state |\n|---|---|---|---|---|"
@@ -84,7 +85,7 @@ def test_no_anchor_row_is_a_problem(cfg):
 
 
 def test_every_read_is_checked_by_name_on_a_split_config(tmp_path):
-    steps = tuple(s for s in TWELVE if s != "consult_domain") + ("consult_sleep", "consult_legal")
+    steps = tuple(s for s in THIRTEEN if s != "consult_domain") + ("consult_sleep", "consult_legal")
     split = make_config(tmp_path, minimal_toml(
         head='design_reads = ["consult_sleep", "consult_legal", "consult_data"]', steps=steps))
     found = problems(split, r("S1", "consult_sleep"), r("S2", "consult_data"), r("S3", "live_map"))
@@ -94,6 +95,81 @@ def test_every_read_is_checked_by_name_on_a_split_config(tmp_path):
 def test_no_design_reads_configured_means_no_problems(tmp_path):
     none = make_config(tmp_path, minimal_toml(head="design_reads = []"))
     assert problems(none, r("S1", "gate")) == []
+
+
+# --- the review check ----------------------------------------------------------------------------
+
+@pytest.fixture
+def reviewed(tmp_path):
+    return make_config(tmp_path, minimal_toml(head='reviews = ["conformance", "code_review"]'))
+
+
+def reviews(cfg, *rows):
+    return review_problems(parse_storyline(story(*rows), cfg), cfg)
+
+
+def test_the_review_anchor_is_the_implementation():
+    assert REVIEW_ANCHOR == "implementation"
+
+
+def test_both_reviews_in_one_row_below_the_code_pass(reviewed):
+    assert reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "qa"),
+                   r("S3", "conformance, code_review")) == []
+
+
+def test_an_absent_review_is_a_problem_naming_it(reviewed):
+    found = reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance"))
+    assert len(found) == 1 and "code_review" in found[0] and "ABSENT" in found[0]
+
+
+def test_a_skipped_review_passes(reviewed):
+    assert reviews(reviewed, r("S1", "implementation", "skipped: docs-only change, no code"),
+                   r("S2", "conformance, code_review", "skipped: docs-only change, no code to review")) == []
+
+
+def test_a_skipped_review_above_the_code_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "conformance, code_review", "skipped: nothing to review"),
+                    r("S2", "implementation", owner="dev-builder"))
+    assert len(found) == 2 and all("S1" in p and "S2" in p for p in found)
+
+
+def test_a_review_only_above_the_code_is_a_problem_naming_both_rows(reviewed):
+    found = reviews(reviewed, r("S1", "conformance"), r("S2", "code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "conformance"))
+    assert len(found) == 1 and "code_review" in found[0] and "S2" in found[0] and "S3" in found[0]
+
+
+def test_a_review_bound_in_the_same_row_as_the_code_is_not_below_it(reviewed):
+    found = reviews(reviewed, r("S1", "implementation, conformance, code_review"))
+    assert len(found) == 2 and all("S1" in p for p in found)
+
+
+def test_no_implementation_row_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "conformance, code_review"))
+    assert found == ["no row binds implementation, so the reviews have no code to sit below; bind it, "
+                     "as declared or as skipped: <reason>"]
+
+
+def test_a_fix_after_the_review_needs_both_reviews_again(reviewed):
+    found = reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "code_review"))
+    assert len(found) == 1 and "conformance" in found[0] and "S2" in found[0] and "S3" in found[0]
+
+
+def test_a_fix_reviewed_again_by_both_passes(reviewed):
+    assert reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
+                   r("S3", "implementation", owner="dev-builder"), r("S4", "conformance, code_review"),
+                   r("S5", "gate")) == []
+
+
+def test_code_merged_after_the_last_review_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "squash_merge"))
+    assert len(found) == 2 and all("S3" in p for p in found)
+
+
+def test_no_reviews_configured_means_no_review_problems(cfg):
+    assert reviews(cfg, r("S1", "gate")) == []
 
 
 # --- agent frontmatter ---------------------------------------------------------------------------

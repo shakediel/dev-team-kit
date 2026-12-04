@@ -2,23 +2,24 @@
 
 import pytest
 
-from conftest import KIT_ROOT, TWELVE, make_config, minimal_toml
+from conftest import KIT_ROOT, THIRTEEN, make_config, minimal_toml
 from devteam.config import OWNER, ConfigError, load_config
 
 TEMPLATE = KIT_ROOT / "templates" / "devteam.toml"
-SIX = {"dev-architect", "dev-scrum", "dev-domain-expert", "dev-data", "dev-implementer", "dev-qa"}
+SEVEN = {"dev-architect", "dev-scrum", "dev-domain-expert", "dev-data", "dev-implementer", "dev-qa",
+         "dev-code-reviewer"}
 
 
-def test_the_template_loads_and_its_steps_are_the_twelve_in_order():
-    assert load_config(TEMPLATE).step_ids == TWELVE
+def test_the_template_loads_and_its_steps_are_the_thirteen_in_order():
+    assert load_config(TEMPLATE).step_ids == THIRTEEN
 
 
-def test_the_template_roster_is_the_six_seats_with_their_models():
+def test_the_template_roster_is_the_seven_seats_with_their_models():
     cfg = load_config(TEMPLATE)
-    assert set(cfg.seats) == SIX
+    assert set(cfg.seats) == SEVEN
     assert cfg.seats["dev-scrum"].model == "sonnet"
     assert {name: seat.model for name, seat in cfg.seats.items() if name != "dev-scrum"} == {
-        name: "opus" for name in SIX - {"dev-scrum"}}
+        name: "opus" for name in SEVEN - {"dev-scrum"}}
 
 
 def test_every_template_seat_owns_a_step():
@@ -51,8 +52,23 @@ def test_an_explicit_empty_design_reads_is_kept_empty(tmp_path):
     assert make_config(tmp_path, minimal_toml(head="design_reads = []")).design_reads == ()
 
 
+def test_reviews_are_empty_when_the_key_is_absent(tmp_path):
+    assert make_config(tmp_path).reviews == ()
+
+
+def test_the_template_states_its_reviews_the_architect_and_the_code_reviewer():
+    cfg = load_config(TEMPLATE)
+    assert cfg.reviews == ("conformance", "code_review")
+    assert {step.id: step.owners for step in cfg.steps if step.id in cfg.reviews} == {
+        "conformance": ("dev-architect",), "code_review": ("dev-code-reviewer",)}
+
+
+def test_the_code_reviewer_holds_no_write_tool():
+    assert "Write" not in load_config(TEMPLATE).seats["dev-code-reviewer"].tools
+
+
 def _renamed(old: str, new: str) -> tuple:
-    return tuple(new if s == old else s for s in TWELVE)
+    return tuple(new if s == old else s for s in THIRTEEN)
 
 
 DEFECTS = {
@@ -62,13 +78,21 @@ DEFECTS = {
         minimal_toml().replace('owners = ["dev-builder"]', 'owners = "dev-builder"', 1), ["owners", "list"]),
     "owner not on the roster": (
         minimal_toml().replace('owners = ["dev-builder"]', 'owners = ["dev-ghost"]', 1), ["dev-ghost"]),
-    "duplicate step id": (minimal_toml(steps=TWELVE + ("qa",)), ["qa", "duplicate"]),
-    "a step named none": (minimal_toml(steps=TWELVE + ("none",)), ["none"]),
+    "duplicate step id": (minimal_toml(steps=THIRTEEN + ("qa",)), ["qa", "duplicate"]),
+    "a step named none": (minimal_toml(steps=THIRTEEN + ("none",)), ["none"]),
     "unknown design read": (
         minimal_toml(steps=_renamed("consult_domain", "consult_sleep")),
         ["consult_domain", "consult_sleep"]),
     "design reads with no live_map": (
-        minimal_toml(steps=tuple(s for s in TWELVE if s != "live_map")), ["live_map"]),
+        minimal_toml(steps=tuple(s for s in THIRTEEN if s != "live_map")), ["live_map"]),
+    "unknown review": (minimal_toml(head='reviews = ["code_reveiw"]'), ["code_reveiw", "code_review"]),
+    "the code reviewed as its own review": (
+        minimal_toml(head='reviews = ["implementation"]'), ["reviews", "implementation"]),
+    "a step both a design read and a review": (
+        minimal_toml(head='reviews = ["consult_data"]'), ["consult_data", "design_reads", "reviews"]),
+    "reviews with no implementation step": (
+        minimal_toml(head='reviews = ["code_review"]', steps=tuple(s for s in THIRTEEN if s != "implementation")),
+        ["implementation"]),
     "seat with no model": (minimal_toml().replace('model = "opus"\n', "", 1), ["dev-lead", "model"]),
     "seat with an empty tools list": (
         minimal_toml().replace('tools = ["Read", "Bash"]', "tools = []", 1), ["dev-builder", "tools"]),
@@ -135,7 +159,7 @@ def test_a_file_that_is_not_utf8_is_a_config_error_naming_it(tmp_path):
 
 def test_a_utf8_byte_order_mark_is_accepted(tmp_path):
     (tmp_path / "devteam.toml").write_bytes(b"\xef\xbb\xbf" + minimal_toml().encode("utf-8"))
-    assert load_config(tmp_path / "devteam.toml").step_ids == TWELVE
+    assert load_config(tmp_path / "devteam.toml").step_ids == THIRTEEN
 
 
 def test_the_template_tracker_names_every_id_the_board_commands_need():

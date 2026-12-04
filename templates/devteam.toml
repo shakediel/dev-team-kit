@@ -15,6 +15,12 @@ forbidden_tools = []
 # `python -m devteam check` holds this.
 design_reads = ["consult_domain", "consult_data"]
 
+# The review steps: every change is reviewed by two personas, each in its own context. The architect
+# judges conformance to the design; the code reviewer judges the code itself. Each must be bound by a
+# storyline row below the last row that binds implementation, so a fix after a review is reviewed again
+# by both. `python -m devteam check` holds this.
+reviews = ["conformance", "code_review"]
+
 # --- The roster -------------------------------------------------------------------------------
 # One table per seat; the name is the agent file's name (agents/<name>.md) and its frontmatter
 # `name:`. `python -m devteam roster` holds each agent file's `tools:` and `model:` to this entry,
@@ -63,6 +69,14 @@ model = "opus"
 tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 why = """Owns the whole test system, including the authority to delete or rewrite any test. The pull \
 request diff is the guard on that authority."""
+
+[seats.dev-code-reviewer]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Bash", "Agent"]
+why = """Reviews the code itself, in a context separate from the implementer and from the architect: \
+clean code, modularity, separation of concerns, design patterns and reusability. The second persona of \
+every review; the architect's conformance pass is the first. Edit, not Write: it amends only the \
+charter's review records and never authors a file. Bash to read the diff and run the project's linters."""
 
 # --- The loop ---------------------------------------------------------------------------------
 # The steps every task's storyline is crossed against, in the order the dev map lists them. A step
@@ -116,20 +130,31 @@ from the implementer."""
 [[steps]]
 id = "conformance"
 owners = ["dev-architect"]
-what = """The architect judges whether the implementation matches the design. A divergence means the \
-implementation is wrong, or the design is: the second is an approved, logged design change."""
+what = """The first persona of the review. The architect judges whether the implementation matches the \
+design: the module boundaries, the dependency direction, the pattern named and the reuse planned. A \
+divergence means the implementation is wrong, or the design is: the second is an approved, logged \
+design change."""
+
+[[steps]]
+id = "code_review"
+owners = ["dev-code-reviewer"]
+what = """The second persona of the review, on the same commit as conformance and blind to its verdict. \
+The code reviewer judges the code itself: clean code, modularity, separation of concerns, design \
+patterns and reusability. APPROVE or CHANGES_REQUESTED, with every blocking finding at a file and line; \
+a fix is re-reviewed by a fresh spawn."""
 
 [[steps]]
 id = "pr_review"
 owners = ["dev-implementer"]
-what = """Push, open the pull request, and work the review loop to green CI and no blocking issues, \
-answering out-of-scope nits with reasoning."""
+what = """Push, open the pull request, and work it to green CI with both review verdicts approving the \
+production code at the head commit, answering out-of-scope nits with reasoning."""
 
 [[steps]]
 id = "squash_merge"
 owners = ["dev-scrum"]
-what = """Squash-merge once CI is green and the review has converged. A pending check is not a \
-passing check."""
+what = """Squash-merge once CI is green and both reviews approve the production code at the head commit. \
+A pending check is not a passing check, and a verdict given before the code last changed is not a \
+verdict on it."""
 
 [[steps]]
 id = "gate"

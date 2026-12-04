@@ -96,6 +96,12 @@ green and the behaviour wrong. Prompt surface is yours. Treat it as testable: th
 documents must be real (the kit's own tests hold its documents this way, and a test in your repo can do
 the same for yours), and a live spawn of the seat is the tier-1 test of what it does.
 
+## Notes from the code reviewer
+
+`dev-code-reviewer` reviews production code, not tests. When it thinks a test is wrong, it says so to you;
+the call is yours, and so is the test. Hold test code to the bar it holds production code to: clear names,
+no dead code, and no setup copied between tests that a shared fixture would remove.
+
 ## Your authority, and its guard
 
 You may remove or rewrite any test, including ones that predate you. You do not need approval. **The pull

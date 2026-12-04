@@ -5,8 +5,8 @@ models, tests and reviews behave, not from any one codebase. Sources are listed 
 
 ## Independence comes from separate contexts
 
-**The rule:** the seat that designs, the seat that builds and the seat that tests are different contexts,
-and none of them judges its own work.
+**The rule:** the seat that designs, the seat that builds, the seat that tests and the seat that reviews
+the code are different contexts, and none of them judges its own work.
 
 **Why:** tests written by the author of the code share the author's picture, so they agree with the code
 instead of with reality. A change can ship through many green tests and several review rounds with its
@@ -15,7 +15,8 @@ same kind do not help; a second picture does.
 
 So QA writes its tests from the definition of done, not from the implementer's account of the code; the
 architect's conformance pass is a fresh spawn that reads the charter and the diff, not the conversation
-that produced the design; and the implementer never writes tests. This is the evaluator-optimizer pattern
+that produced the design; the code reviewer reads the diff without having written it or designed it; and
+the implementer never writes tests. This is the evaluator-optimizer pattern
 of *Building effective agents* [2], with the evaluator kept out of the generator's context.
 
 ## Seats are goldfish; the coordinating session is the elephant
@@ -70,6 +71,42 @@ invisible in a design and in a diff of a hundred lines, and one look at the modu
 files, so a diff in a committed receipt is a real change. `owner_ack: null` is written on every run and
 never read back, so an acknowledgement signs the bytes the owner read; a regeneration destroys it on
 purpose, because the bytes changed.
+
+## Every change is reviewed by two personas
+
+**The rule:** the code is reviewed twice, on the same commit, by two seats in two contexts. The architect
+judges conformance to the design and its structure. The code reviewer judges the code itself: clean code,
+modularity, separation of concerns, design patterns and reusability. Neither reads the other's verdict
+before writing its own, and a fix is reviewed again by fresh spawns of both. The storyline binds both
+reviews below the last change to the code, which `python -m devteam check` holds; that each review is
+blind to the other is prompt-level.
+
+**Why two:** a reviewer reads with a picture, and finds what its picture lets it see. The architect's
+picture is the design, so it catches a divergence from it, such as a weight changed to fit a test or an
+import across a boundary the design drew. It cannot see past its own design: a module can sit exactly
+where the design put it and still be one long function that copies a rule from the module next door. The
+code reviewer has no design to defend and reads the code as code. If one reviewer read the other's
+verdict first, the two would share a picture again, and two reviews that agree because one read the other
+are one review.
+
+**Why principles and not taste:** a finding blocks only when it names the principle it breaks and a cost
+someone can state, such as the copy that will drift, the module that cannot be tested without a
+database, or the private name another package now depends on. Taste never blocks. A review is there to
+keep the code's health improving, not to make the code look like the reviewer's own [8]. The five
+principles are old ones: decompose by what each module hides, so that a change stays inside one module
+[9]; keep concerns apart, so each can be reasoned about alone [10]; and reuse what exists before adding
+a second way of doing the same thing. The brake on all five is the implementer's own rule: no
+speculative abstraction. An abstraction is earned by a second caller, not anticipated.
+
+**Who settles a dispute:** the architect rules on a finding the implementer disputes, because most
+disputes are about where code belongs, and the design says. That makes the architect a judge in a review
+it also sits on, so a ruling the code reviewer still contests goes to the owner. After any ruling, a fresh
+code reviewer gives a new verdict that treats a dismissed finding as closed, so a ruling never leaves the
+gate holding a CHANGES_REQUESTED nobody can lift.
+
+**Why the verdict and not "is clean":** "the code is clean" is a definition-of-done item nobody can check,
+so the gate would wave it through. "Both reviewers approve the production code that merged" is an item
+the gate can check, by reading the review records against the merged commit.
 
 ## Scrum is the gate, and nothing auto-advances
 
@@ -189,3 +226,10 @@ diff. A rule described as enforced when it is not invites exactly the trust it c
 7. Goran Petrović and Marko Ivanković, *State of Mutation Testing at Google* (ICSE SEIP, 2018): mutants
    measure whether tests would notice a fault, which coverage cannot.
    https://research.google/pubs/state-of-mutation-testing-at-google/
+8. Google, *Engineering Practices: The Standard of Code Review*: approve a change once it improves the
+   code's overall health, and mark a point of taste as a nit that does not block.
+   https://google.github.io/eng-practices/review/reviewer/standard.html
+9. David Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules* (Communications of the
+   ACM, 1972): a module hides a decision that is likely to change.
+10. Edsger W. Dijkstra, *On the role of scientific thought* (EWD 447, 1974): the separation of concerns.
+    https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD447.html

@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TWELVE, make_config, minimal_toml
+from conftest import THIRTEEN, make_config, minimal_toml
 from devteam.storyline import (ABSENT, DECLARED, NO_LOOP_STEP, SKIPPED, STATES, StorylineError,
                                parse_storyline)
 
@@ -188,7 +188,7 @@ def test_the_contiguous_four_row_control_parses_and_declares_every_step_it_names
     s = parse(table(*CONTROL), cfg)
     named = {"charter_handshake", "live_map", "owner_sanity_check", "gate"}
     assert {k for k, v in s.states.items() if v == DECLARED} == named
-    assert {k for k, v in s.states.items() if v == ABSENT} == set(TWELVE) - named
+    assert {k for k, v in s.states.items() if v == ABSENT} == set(THIRTEEN) - named
 
 
 @pytest.mark.parametrize("break_line", ["", "Some prose in the middle."])
@@ -225,7 +225,7 @@ def test_states_is_keyed_by_exactly_the_configured_step_ids_in_config_order(cfg)
     assert list(parse(table(*CONTROL), cfg).states) == list(cfg.step_ids)
 
 
-@pytest.mark.parametrize("step", TWELVE)
+@pytest.mark.parametrize("step", THIRTEEN)
 def test_every_step_id_is_reachable_in_all_three_states(cfg, step):
     base = [r for r in CONTROL if f"| {step} |" not in r]
     owner = "`owner`" if step == "owner_sanity_check" else "`dev-lead`"
@@ -288,7 +288,7 @@ def test_step_order_is_not_enforced(cfg):
 # --- the config is the vocabulary -----------------------------------------------------------------
 
 def test_unknown_ids_and_owners_are_named_against_the_config(tmp_path):
-    renamed = tuple("consult_sleep" if s == "consult_domain" else s for s in TWELVE)
+    renamed = tuple("consult_sleep" if s == "consult_domain" else s for s in THIRTEEN)
     split = make_config(tmp_path, minimal_toml(head='design_reads = ["consult_sleep", "consult_data"]',
                                                steps=renamed))
     with pytest.raises(StorylineError) as err:
