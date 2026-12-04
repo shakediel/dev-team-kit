@@ -12,9 +12,9 @@ read's answer is actually on the record. Those stay with scrum, at the handshake
 **The review check.** Every change is reviewed by two personas, each in its own context: the architect
 for conformance to the design, and the code reviewer for the code itself. In a storyline that means each
 configured review step (``reviews`` in ``devteam.toml``) is bound, declared or ``skipped: <reason>``, and
-first bound strictly below the first row that binds ``implementation``: a review above the code has
-nothing to read. A fix after the review does not move the anchor; a second review round binds the step
-again. An ABSENT review is a review nobody decided to skip.
+bound again strictly below the **last** row that binds ``implementation``: the code that merges is the
+code as it last changed, so a fix after a review is reviewed again, by both. An ABSENT review is a review
+nobody decided to skip.
 
 What it cannot check: that the two reviews read the same commit, that neither saw the other's verdict,
 and that each verdict is on the record. Those stay with scrum, at the gate.
@@ -81,15 +81,22 @@ def design_read_problems(storyline: Storyline, config: Config) -> List[str]:
     return found
 
 
-#: The row every review must sit below: the first one that binds the code.
+#: The step every review must sit below: the last row that binds it is the last change to the code.
 REVIEW_ANCHOR = CODE_STEP
 
 
 def review_problems(storyline: Storyline, config: Config) -> List[str]:
-    """Each configured review that is ABSENT, or first bound at or above the first anchor row; ``[]`` is
-    clean. With no row binding :data:`REVIEW_ANCHOR`, only absence is checked."""
+    """Each configured review that is ABSENT, or not bound below the last anchor row; ``[]`` is clean.
+
+    The anchor is the **last** row that binds :data:`REVIEW_ANCHOR`, declared or skipped: the code that
+    merges is the code as it last changed, so a fix after a review needs both reviews again. Each review's
+    last binding row must sit strictly below it.
+    """
+    if not config.reviews:
+        return []
     rows = storyline.rows
-    anchor = next((i for i, row in enumerate(rows) if REVIEW_ANCHOR in row.loop_steps), None)
+    code = [i for i, row in enumerate(rows) if REVIEW_ANCHOR in row.loop_steps]
+    anchor = code[-1] if code else None
     found = []
     for review in config.reviews:
         if storyline.states.get(review) == ABSENT:
@@ -99,11 +106,15 @@ def review_problems(storyline: Storyline, config: Config) -> List[str]:
             continue
         if anchor is None:
             continue
-        first = next(i for i, row in enumerate(rows) if review in row.loop_steps)
-        if first <= anchor:
+        last = max(i for i, row in enumerate(rows) if review in row.loop_steps)
+        if last <= anchor:
             found.append(
-                f"{review}: first bound at {rows[first].step}, which is not below {rows[anchor].step} "
-                f"({REVIEW_ANCHOR}); a review reads code, so it comes after the code exists")
+                f"{review}: last bound at {rows[last].step}, which is not below {rows[anchor].step}, the last "
+                f"{REVIEW_ANCHOR} row; the code that merges needs a review after it last changed")
+    if anchor is None:
+        found.append(
+            f"no row binds {REVIEW_ANCHOR}, so the reviews have no code to sit below; bind it, as declared "
+            f"or as skipped: <reason>")
     return found
 
 

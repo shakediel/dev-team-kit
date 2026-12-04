@@ -54,9 +54,11 @@ before writing its own:
 | `dev-code-reviewer` | the code: clean code, modularity, separation of concerns, design patterns, reusability | the diff, the code around it, and the project's own patterns |
 
 Each verdict is APPROVE or CHANGES_REQUESTED, with every finding at a file and line, and lands in the
-charter's review records. A blocking finding is fixed or disputed to the architect, which rules on it; a
-fix is reviewed again by fresh spawns. The template config lists both steps in `reviews`, and `check`
-refuses a storyline that leaves either ABSENT or binds it above the first `implementation` row. Scrum
+charter's review records. A blocking finding is fixed or disputed to the architect, which rules on it,
+with the owner as the last word if the reviewer contests the ruling; either way a fresh code reviewer then
+gives a new verdict. A fix is reviewed again by fresh spawns. The template config lists both steps in `reviews`, and `check`
+refuses a storyline that leaves either ABSENT or does not bind it below the last `implementation` row,
+so a fix after a review is reviewed again by both. Scrum
 merges only when both approve the code at the head, and the gate checks it again.
 
 ### The dev map
@@ -145,13 +147,13 @@ this team ([example/devteam.toml](example/devteam.toml)).
 |---|---|
 | The storyline's grammar: owners, step ids, the three states, a contiguous table | `check`, in CI |
 | Every design read is bound above the first map row | `check`, in CI |
-| Both reviews are bound below the first implementation row | `check`, in CI |
+| Both reviews are bound below the last implementation row | `check`, in CI |
 | Each seat's tools and model match the roster; no forbidden tool; `name:` matches the file | `roster`, in CI |
 | Track pages draw correctly and carry one shared page code | `track check`, `check-all`, in CI |
 | The loop as run, the changed files, what imports what | the dev map; the owner reads it |
 | A skip's reason can be checked; a declared read has its answer on the record | scrum, at the handshake and the gate |
 | Both review verdicts approve the merged code, and every blocking finding is closed | scrum, at the merge and the gate |
-| The two personas review blind to each other | prompt-level; the review records show the order |
+| The two personas review blind to each other | prompt-level: each reads the charter at a commit before either verdict, and the second to record its verdict appends below the first's |
 | One spawn per step, checkpoints, consults only, scrum alone on the board | prompt-level; the record shows a breach |
 | The implementer never writes tests; the code reviewer never edits code; each seat's edit scope | prompt-level; the pull request diff shows a breach |
 

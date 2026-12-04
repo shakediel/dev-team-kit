@@ -77,8 +77,9 @@ purpose, because the bytes changed.
 **The rule:** the code is reviewed twice, on the same commit, by two seats in two contexts. The architect
 judges conformance to the design and its structure. The code reviewer judges the code itself: clean code,
 modularity, separation of concerns, design patterns and reusability. Neither reads the other's verdict
-before writing its own, a fix is reviewed again by fresh spawns, and the storyline binds both reviews
-below the code, which `python -m devteam check` holds.
+before writing its own, and a fix is reviewed again by fresh spawns of both. The storyline binds both
+reviews below the last change to the code, which `python -m devteam check` holds; that each review is
+blind to the other is prompt-level.
 
 **Why two:** a reviewer reads with a picture, and finds what its picture lets it see. The architect's
 picture is the design, so it catches a divergence from it, such as a weight changed to fit a test or an
@@ -96,6 +97,12 @@ principles are old ones: decompose by what each module hides, so that a change s
 [9]; keep concerns apart, so each can be reasoned about alone [10]; and reuse what exists before adding
 a second way of doing the same thing. The brake on all five is the implementer's own rule: no
 speculative abstraction. An abstraction is earned by a second caller, not anticipated.
+
+**Who settles a dispute:** the architect rules on a finding the implementer disputes, because most
+disputes are about where code belongs, and the design says. That makes the architect a judge in a review
+it also sits on, so a ruling the code reviewer still contests goes to the owner. After any ruling, a fresh
+code reviewer gives a new verdict that treats a dismissed finding as closed, so a ruling never leaves the
+gate holding a CHANGES_REQUESTED nobody can lift.
 
 **Why the verdict and not "is clean":** "the code is clean" is a definition-of-done item nobody can check,
 so the gate would wave it through. "Both reviewers approve the production code that merged" is an item

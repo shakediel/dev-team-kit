@@ -17,7 +17,8 @@ design_reads = ["consult_domain", "consult_data"]
 
 # The review steps: every change is reviewed by two personas, each in its own context. The architect
 # judges conformance to the design; the code reviewer judges the code itself. Each must be bound by a
-# storyline row below the first row that binds implementation. `python -m devteam check` holds this.
+# storyline row below the last row that binds implementation, so a fix after a review is reviewed again
+# by both. `python -m devteam check` holds this.
 reviews = ["conformance", "code_review"]
 
 # --- The roster -------------------------------------------------------------------------------

@@ -41,7 +41,7 @@ The names, signatures and types where two steps meet, so neither side guesses th
 
 One row per step, through merge, card and blog. `Loop step` binds each row to the steps in `devteam.toml`
 (comma-separated, or `none`). `Loop-step state` is `declared`, or `skipped: <a reason a reader can check>`.
-Every design read sits above the first `live_map` row, and both reviews sit below the first
+Every design read sits above the first `live_map` row, and both reviews sit below the last
 `implementation` row. Keep the table contiguous: a blank line ends it.
 
 | Step | Owner | What | Loop step | Loop-step state |

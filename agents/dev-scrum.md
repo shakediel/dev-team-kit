@@ -34,8 +34,9 @@ architect's conformance verdict and `dev-code-reviewer`'s verdict, each in the c
 Check both against the code that merged:
 - **Each verdict is APPROVE,** and each was given after the production code last changed. A verdict
   before a later change to the code reviewed other code; the change needed a fresh review.
-- **Every blocking finding is closed:** a fix commit the later verdict saw, or the architect's ruling that
-  dismissed it.
+- **Every blocking finding is closed:** a fix commit the later verdict saw, or the architect's (or, on
+  appeal, the owner's) ruling that dismissed it, followed by a fresh verdict. A dismissed finding does not
+  leave a CHANGES_REQUESTED standing: the verdict after the ruling is the one you read.
 - **A review row skipped with a reason** needs only its reason, as a design read does.
 
 The verdict is what makes "the code is clean" checkable. You still refuse "is clean" as a done item; "the
@@ -149,7 +150,7 @@ two review verdicts: every charter's definition of done carries it, as the templ
 
 **Refuse a storyline without its design reads.** Run `python -m devteam check <charter>` at the handshake.
 It refuses a storyline that leaves a design read ABSENT or binds it only after the map, and one that leaves
-a review ABSENT or binds it above the code. What it cannot see is yours: send back a skip whose reason a
+a review ABSENT or does not bind it below the last implementation row. What it cannot see is yours: send back a skip whose reason a
 reader cannot check. A skip is a ruling, not a gap: "a pure
 rename; no definition, unit or rule changes" is a reason, and a skip is not refused for being a skip.
 

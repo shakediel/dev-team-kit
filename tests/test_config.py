@@ -63,7 +63,7 @@ def test_the_template_states_its_reviews_the_architect_and_the_code_reviewer():
         "conformance": ("dev-architect",), "code_review": ("dev-code-reviewer",)}
 
 
-def test_the_code_reviewer_holds_no_tool_that_writes_a_new_file():
+def test_the_code_reviewer_holds_no_write_tool():
     assert "Write" not in load_config(TEMPLATE).seats["dev-code-reviewer"].tools
 
 
@@ -86,6 +86,10 @@ DEFECTS = {
     "design reads with no live_map": (
         minimal_toml(steps=tuple(s for s in THIRTEEN if s != "live_map")), ["live_map"]),
     "unknown review": (minimal_toml(head='reviews = ["code_reveiw"]'), ["code_reveiw", "code_review"]),
+    "the code reviewed as its own review": (
+        minimal_toml(head='reviews = ["implementation"]'), ["reviews", "implementation"]),
+    "a step both a design read and a review": (
+        minimal_toml(head='reviews = ["consult_data"]'), ["consult_data", "design_reads", "reviews"]),
     "reviews with no implementation step": (
         minimal_toml(head='reviews = ["code_review"]', steps=tuple(s for s in THIRTEEN if s != "implementation")),
         ["implementation"]),

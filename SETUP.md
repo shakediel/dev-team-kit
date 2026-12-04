@@ -75,7 +75,7 @@ every change:
 | every `design_reads` entry is a step id, and the loop has a `live_map` step | loading the config |
 | each design read is bound above the first map row of a storyline | `check` |
 | every `reviews` entry is a step id, and the loop has an `implementation` step | loading the config |
-| each review is bound below the first `implementation` row of a storyline | `check` |
+| each review is bound below the last `implementation` row of a storyline | `check` |
 
 **Split the implementer** (one per platform):
 1. Copy `dev-implementer.md` once per platform, renamed (`dev-implementer-backend.md`, ...). Set `name:`,
@@ -99,9 +99,11 @@ every change:
    check.
 2. In `devteam.toml`, add `[seats.dev-code-reviewer]` and a `code_review` step owned by it, after
    `conformance`, both as the kit's template has them, and set `reviews = ["conformance", "code_review"]`.
-3. Give every open charter a review row below its implementation row, binding `conformance, code_review`,
-   a `### Structure` under its design, the review item in its definition of done, and a
-   `## Review records` section. `check-all` names each charter that still lacks the review.
+3. Give **every** charter in the charters folder a review row below its last implementation row, binding
+   `conformance, code_review`: `check-all` reads them all, finished ones included, and turns CI red on
+   each that lacks one. For a finished task, the row is `skipped: predates the code reviewer`, below a
+   skipped or declared implementation row. An open charter also gets a `### Structure` under its design,
+   the review item in its definition of done, and a `## Review records` section.
 
 **Add a new kind of seat** (a security reviewer, say): write its prompt in the shape the seven share: the
 frontmatter, what it is for, what it must never do, what it may edit, *How you are run* (one spawn per

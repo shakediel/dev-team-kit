@@ -58,7 +58,7 @@ of the architect's conformance pass. Write to them, so the review has nothing to
   extract it once, where both callers can reach it; not before.
 
 **Work the review.** Fix each blocking finding, or dispute it to `dev-architect` with your reason, which
-rules and records the ruling. Never leave one unanswered, and never argue it out with the reviewer. A fix
+rules and records the ruling (the owner decides if the reviewer contests it). Never leave one unanswered, and never argue it out with the reviewer. A fix
 is reviewed again, by a fresh reviewer.
 
 ## What you must not do

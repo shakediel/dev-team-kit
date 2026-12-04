@@ -156,13 +156,14 @@ def parse_config(text: str, path: Path) -> Config:
     seats = _seats(where, data.get("seats"))
     steps = _steps(where, data.get("steps"), frozenset(seats) | {OWNER})
     step_ids = tuple(step.id for step in steps)
+    design_reads = _design_reads(where, data.get("design_reads", list(DEFAULT_DESIGN_READS)), step_ids)
     return Config(
         path=path,
         seats=seats,
         forbidden_tools=_strings(where, "forbidden_tools", data.get("forbidden_tools", []), allow_empty=True),
         steps=steps,
-        design_reads=_design_reads(where, data.get("design_reads", list(DEFAULT_DESIGN_READS)), step_ids),
-        reviews=_reviews(where, data.get("reviews", []), step_ids),
+        design_reads=design_reads,
+        reviews=_reviews(where, data.get("reviews", []), step_ids, design_reads),
         paths=_paths(where, data.get("paths", {})),
         tracker=_table(where, "tracker", data.get("tracker", {})),
         map=_map(where, data.get("map", {})),
@@ -265,7 +266,7 @@ def _design_reads(where: str, value, step_ids: tuple) -> tuple:
     return reads
 
 
-def _reviews(where: str, value, step_ids: tuple) -> tuple:
+def _reviews(where: str, value, step_ids: tuple, design_reads: tuple) -> tuple:
     """The review steps every storyline must bind below the code. Absent means none: a config written
     before the code reviewer existed keeps loading, and opts in by naming its review steps."""
     reviews = _strings(where, "reviews", value, allow_empty=True)
@@ -274,6 +275,15 @@ def _reviews(where: str, value, step_ids: tuple) -> tuple:
         raise ConfigError(
             f"{where}: reviews names {', '.join(repr(r) for r in unknown)}, which is not a step id; the "
             f"configured steps are {', '.join(step_ids)}. Set reviews to the steps that review the code.")
+    if CODE_STEP in reviews:
+        raise ConfigError(
+            f"{where}: reviews names {CODE_STEP!r}, the step the reviews sit below; a review cannot be the "
+            f"code it reviews")
+    both = [r for r in reviews if r in design_reads]
+    if both:
+        raise ConfigError(
+            f"{where}: {', '.join(repr(r) for r in both)} is in both design_reads and reviews; a design read "
+            f"sits above the map and a review below the code, so one step cannot be both")
     if reviews and CODE_STEP not in step_ids:
         raise ConfigError(
             f"{where}: reviews is set but no step has id {CODE_STEP!r}; the reviews are checked against "

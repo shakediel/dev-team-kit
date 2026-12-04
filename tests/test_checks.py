@@ -127,10 +127,16 @@ def test_a_skipped_review_passes(reviewed):
                    r("S2", "conformance, code_review", "skipped: docs-only change, no code to review")) == []
 
 
-def test_a_review_first_bound_above_the_code_is_a_problem_naming_both_rows(reviewed):
-    found = reviews(reviewed, r("S1", "code_review"), r("S2", "implementation", owner="dev-builder"),
-                    r("S3", "conformance, code_review"))
-    assert len(found) == 1 and "code_review" in found[0] and "S1" in found[0] and "S2" in found[0]
+def test_a_skipped_review_above_the_code_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "conformance, code_review", "skipped: nothing to review"),
+                    r("S2", "implementation", owner="dev-builder"))
+    assert len(found) == 2 and all("S1" in p and "S2" in p for p in found)
+
+
+def test_a_review_only_above_the_code_is_a_problem_naming_both_rows(reviewed):
+    found = reviews(reviewed, r("S1", "conformance"), r("S2", "code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "conformance"))
+    assert len(found) == 1 and "code_review" in found[0] and "S2" in found[0] and "S3" in found[0]
 
 
 def test_a_review_bound_in_the_same_row_as_the_code_is_not_below_it(reviewed):
@@ -138,13 +144,28 @@ def test_a_review_bound_in_the_same_row_as_the_code_is_not_below_it(reviewed):
     assert len(found) == 2 and all("S1" in p for p in found)
 
 
-def test_with_no_implementation_row_only_absence_is_checked(reviewed):
-    assert reviews(reviewed, r("S1", "conformance, code_review")) == []
+def test_no_implementation_row_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "conformance, code_review"))
+    assert found == ["no row binds implementation, so the reviews have no code to sit below; bind it, "
+                     "as declared or as skipped: <reason>"]
 
 
-def test_a_fix_after_the_review_does_not_move_the_anchor(reviewed):
+def test_a_fix_after_the_review_needs_both_reviews_again(reviewed):
+    found = reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "code_review"))
+    assert len(found) == 1 and "conformance" in found[0] and "S2" in found[0] and "S3" in found[0]
+
+
+def test_a_fix_reviewed_again_by_both_passes(reviewed):
     assert reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
-                   r("S3", "implementation", owner="dev-builder"), r("S4", "code_review")) == []
+                   r("S3", "implementation", owner="dev-builder"), r("S4", "conformance, code_review"),
+                   r("S5", "gate")) == []
+
+
+def test_code_merged_after_the_last_review_is_a_problem(reviewed):
+    found = reviews(reviewed, r("S1", "implementation", owner="dev-builder"), r("S2", "conformance, code_review"),
+                    r("S3", "implementation", owner="dev-builder"), r("S4", "squash_merge"))
+    assert len(found) == 2 and all("S3" in p for p in found)
 
 
 def test_no_reviews_configured_means_no_review_problems(cfg):

@@ -52,6 +52,12 @@ def test_every_example_charter_parses_with_no_design_read_or_review_problems(cfg
     assert review_problems(story, cfg) == []
 
 
+@pytest.mark.parametrize("charter", CHARTERS, ids=lambda p: p.stem)
+def test_every_example_definition_of_done_asks_for_both_review_verdicts(charter):
+    done = charter.read_text(encoding="utf-8").split("## Definition of done", 1)[1].split("\n## ", 1)[0]
+    assert "`dev-code-reviewer`" in done and "`dev-architect`" in done
+
+
 def test_the_plain_task_declares_every_design_read(cfg):
     story = parse_storyline((EXAMPLE / "charters" / "T3.md").read_text(encoding="utf-8"), cfg)
     assert {read: story.states[read] for read in cfg.design_reads} == {read: "declared" for read in cfg.design_reads}

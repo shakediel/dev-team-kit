@@ -28,7 +28,9 @@ skip it; say so in the pull request, with the reason.
   `dev-code-reviewer` (the code: clean code, modularity, separation of concerns, design patterns,
   reusability) as two fresh seats on the same commit, and never pass one's verdict to the other. A fix is
   reviewed again by two fresh seats. A blocking finding the implementer disputes goes to a fresh
-  architect, which rules. Both verdicts must approve the code at the head before scrum merges.
+  architect, which rules; a ruling the code reviewer contests goes to the owner. After a ruling, spawn a
+  fresh code reviewer for a new verdict. Both verdicts must approve the code at the head before scrum
+  merges.
 - **The live map comes before code, and again at PR time.** `python -m devteam map` renders the receipt;
   the owner reads it before implementation starts.
 - **Scrum is the gate and the only seat that touches the board.** Nothing auto-completes: a task moves only
