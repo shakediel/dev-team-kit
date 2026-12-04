@@ -39,7 +39,9 @@ Then:
    [templates/dev-blog.md](templates/dev-blog.md), and
    [templates/tracks-README.md](templates/tracks-README.md) as `README.md` in the tracks folder.
 4. Fill the `## Your field` section of each domain-expert seat and the constraints section of each
-   implementer, from the owner's answers and the repository. Never invent a field's rules: write what the
+   implementer, from the owner's answers and the repository. Read the repository's own linters,
+   formatters and conventions, and name them in the constraints, so the implementer writes to them and
+   the code reviewer runs them. Never invent a field's rules: write what the
    owner said, and mark anything unconfirmed as a question for the owner.
 5. Append [templates/CLAUDE.md](templates/CLAUDE.md) to the repository's `CLAUDE.md` (create it if absent).
    It is the rulebook the coordinating session runs the loop by.
@@ -72,6 +74,8 @@ every change:
 | every step's `owners` are seats, or `owner` (the human) | loading the config |
 | every `design_reads` entry is a step id, and the loop has a `live_map` step | loading the config |
 | each design read is bound above the first map row of a storyline | `check` |
+| every `reviews` entry is a step id, and the loop has an `implementation` step | loading the config |
+| each review is bound below the first `implementation` row of a storyline | `check` |
 
 **Split the implementer** (one per platform):
 1. Copy `dev-implementer.md` once per platform, renamed (`dev-implementer-backend.md`, ...). Set `name:`,
@@ -87,14 +91,26 @@ every change:
    consult step per field (`consult_legal`, ...), each owned by its seat.
 3. List every consult step in `design_reads`. The check then requires each one, by name, above the map.
 
-**Add a new kind of seat** (a security reviewer, say): write its prompt in the shape the six share: the
+**Add the code reviewer to a team installed before it:**
+1. Copy the kit's `agents/dev-code-reviewer.md` to `.claude/agents/`, and the `## Code quality` section of
+   the kit's `dev-implementer.md` into each implementer, in place of its `**Reuse before you write.**`
+   paragraph. Bring over the architect's, scrum's, QA's and the consult seats' prompts too, or the parts
+   that name the review: the design's `### Structure`, conformance as a review persona, the gate's review
+   check.
+2. In `devteam.toml`, add `[seats.dev-code-reviewer]` and a `code_review` step owned by it, after
+   `conformance`, both as the kit's template has them, and set `reviews = ["conformance", "code_review"]`.
+3. Give every open charter a review row below its implementation row, binding `conformance, code_review`,
+   a `### Structure` under its design, the review item in its definition of done, and a
+   `## Review records` section. `check-all` names each charter that still lacks the review.
+
+**Add a new kind of seat** (a security reviewer, say): write its prompt in the shape the seven share: the
 frontmatter, what it is for, what it must never do, what it may edit, *How you are run* (one spawn per
 step, `CHECKPOINT` at about 80 tool calls, `Agent` for consults only) and *What you hand back*. Give it the
 fewest tools its job needs. Add its `[seats.*]` entry, and a step if it has one; if it should read every
-design, make that step a design read.
+design, make that step a design read, and if it should review every change, list it in `reviews`.
 
 **Change a model or a tool:** change both the frontmatter and the `[seats.*]` entry, in one commit. The
 roster refuses a seat whose two halves differ.
 
-The worked example runs a split team (two implementers, two experts):
+The worked example runs a split team (two implementers, two experts) with the code reviewer:
 [example/devteam.toml](example/devteam.toml) and [example/.claude/agents/](example/.claude/agents/).

@@ -3,9 +3,9 @@
 
 ## The dev team
 
-Work that changes architecture or behaviour runs through the six-seat loop declared in `devteam.toml`:
-architect, scrum, domain expert, data, implementer and QA. Small, mechanical changes may skip it; say so in
-the pull request, with the reason.
+Work that changes architecture or behaviour runs through the seven-seat loop declared in `devteam.toml`:
+architect, scrum, domain expert, data, implementer, QA and code reviewer. Small, mechanical changes may
+skip it; say so in the pull request, with the reason.
 
 - **Seats are goldfish, and the coordinating session is the elephant** (Google's Elephant-Goldfish Model,
   https://github.com/google/elephant-goldfish-model).
@@ -24,6 +24,11 @@ the pull request, with the reason.
   binds each design read (`design_reads` in `devteam.toml`) above the first row that binds `live_map`.
   A read that happened is `declared`, even when the answer is "nothing here"; `skipped: <reason>` means
   the seat was not asked.
+- **Every change is reviewed by two personas.** Spawn `dev-architect` (conformance to the design) and
+  `dev-code-reviewer` (the code: clean code, modularity, separation of concerns, design patterns,
+  reusability) as two fresh seats on the same commit, and never pass one's verdict to the other. A fix is
+  reviewed again by two fresh seats. A blocking finding the implementer disputes goes to a fresh
+  architect, which rules. Both verdicts must approve the code at the head before scrum merges.
 - **The live map comes before code, and again at PR time.** `python -m devteam map` renders the receipt;
   the owner reads it before implementation starts.
 - **Scrum is the gate and the only seat that touches the board.** Nothing auto-completes: a task moves only
@@ -37,8 +42,10 @@ the pull request, with the reason.
 - **Test value ordering.** The next test goes to the highest tier that does not yet exist: a live run or a
   real artifact, then end to end through the real producers, then integration, then unit tests for logic.
 - **What is enforced, and what is not.** `python -m devteam check-all` (run in CI by
-  `.github/workflows/devteam-checks.yml`) holds the storyline grammar, the design reads, the roster's tool
-  grants and the track pages. Everything else here is prompt-level: one spawn per step, the checkpoints,
-  consults only, scrum's board monopoly, the implementer never writing tests, the seats' edit scopes. The
+  `.github/workflows/devteam-checks.yml`) holds the storyline grammar, the design reads, the reviews'
+  place below the code, the roster's tool grants and the track pages. Everything else here is
+  prompt-level: one spawn per step, the checkpoints, consults only, scrum's board monopoly, the two
+  reviewers not reading each other's verdict, the implementer never writing tests, the code reviewer
+  never editing code, the seats' edit scopes. The
   coordinating session's own dispatch is the guard for those, and the seats' `Consults:` blocks and the
   pull request diff show a breach.

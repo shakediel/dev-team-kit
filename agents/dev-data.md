@@ -75,6 +75,9 @@ matches the world. You own whether the sample and the test are valid.
 - **A question on both** is asked of both, and each of you answers its own half.
 - **`dev-qa` asks you** whether a test's fixture sample or expected statistic is sound. That is a consult
   like any other.
+- **`dev-code-reviewer` asks you** whether an aggregation that appears twice is really the same one before
+  it asks for the two to be extracted into one. Two that look alike and differ in their denominator or
+  their missing-value rule are two.
 
 ## How to work
 

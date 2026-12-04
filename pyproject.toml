@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dev-team-kit"
 version = "0.1.0"
-description = "A copy-in kit for a six-seat AI dev team: seat prompts, templates, and the checks that hold the loop."
+description = "A copy-in kit for a seven-seat AI dev team: seat prompts, templates, and the checks that hold the loop."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

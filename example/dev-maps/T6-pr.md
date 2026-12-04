@@ -25,6 +25,7 @@ that were read, and these bytes have changed.
 | `consult_data` | `dev-data` | declared | S4 | · |
 | `qa` | `dev-qa` | declared | S7 | · |
 | `conformance` | `dev-architect` | declared | S9 | · |
+| `code_review` | `dev-code-reviewer` | declared | S9 | · |
 | `pr_review` | `dev-implementer-backend`, `dev-implementer-mobile` | declared | S10 | · |
 | `squash_merge` | `dev-scrum` | declared | S14 | · |
 | `gate` | `dev-scrum` | declared | S15 | · |

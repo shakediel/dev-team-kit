@@ -39,7 +39,10 @@ MAP_STEP = "live_map"
 
 DEFAULT_DESIGN_READS = ("consult_domain", "consult_data")
 
-_TOP_LEVEL = ("seats", "forbidden_tools", "steps", "design_reads", "paths", "tracker", "map")
+#: The step the reviews must come after: there is nothing to review until code exists.
+CODE_STEP = "implementation"
+
+_TOP_LEVEL = ("seats", "forbidden_tools", "steps", "design_reads", "reviews", "paths", "tracker", "map")
 _SEAT_KEYS = ("model", "tools", "why")
 _STEP_KEYS = ("id", "owners", "what")
 _MAP_KEYS = ("source_root", "universe", "panel")
@@ -99,6 +102,7 @@ class Config:
     steps: tuple
     design_reads: tuple
     paths: Paths
+    reviews: tuple = ()
     tracker: Mapping[str, object] = field(default_factory=dict)
     map: MapSettings = field(default_factory=MapSettings)
 
@@ -158,6 +162,7 @@ def parse_config(text: str, path: Path) -> Config:
         forbidden_tools=_strings(where, "forbidden_tools", data.get("forbidden_tools", []), allow_empty=True),
         steps=steps,
         design_reads=_design_reads(where, data.get("design_reads", list(DEFAULT_DESIGN_READS)), step_ids),
+        reviews=_reviews(where, data.get("reviews", []), step_ids),
         paths=_paths(where, data.get("paths", {})),
         tracker=_table(where, "tracker", data.get("tracker", {})),
         map=_map(where, data.get("map", {})),
@@ -258,6 +263,22 @@ def _design_reads(where: str, value, step_ids: tuple) -> tuple:
             f"{where}: design_reads is set but no step has id {MAP_STEP!r}; the design reads are "
             f"checked against the first {MAP_STEP} row, so the loop needs one")
     return reads
+
+
+def _reviews(where: str, value, step_ids: tuple) -> tuple:
+    """The review steps every storyline must bind below the code. Absent means none: a config written
+    before the code reviewer existed keeps loading, and opts in by naming its review steps."""
+    reviews = _strings(where, "reviews", value, allow_empty=True)
+    unknown = [r for r in reviews if r not in step_ids]
+    if unknown:
+        raise ConfigError(
+            f"{where}: reviews names {', '.join(repr(r) for r in unknown)}, which is not a step id; the "
+            f"configured steps are {', '.join(step_ids)}. Set reviews to the steps that review the code.")
+    if reviews and CODE_STEP not in step_ids:
+        raise ConfigError(
+            f"{where}: reviews is set but no step has id {CODE_STEP!r}; the reviews are checked against "
+            f"the first {CODE_STEP} row, so the loop needs one")
+    return reviews
 
 
 def _paths(where: str, value) -> Paths:

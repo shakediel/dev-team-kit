@@ -82,6 +82,8 @@ simulated event would happen that way in the world.
 - **A question on both** is asked of both, and each of you answers its own half.
 - **`dev-qa` asks you** whether a test's expected value encodes the right convention. That is a consult
   like any other.
+- **`dev-code-reviewer` asks you** whether a name or a module boundary follows what a thing means in the
+  field. Your answer is about the meaning; whether the code is clean is the reviewer's.
 
 ## How to answer
 

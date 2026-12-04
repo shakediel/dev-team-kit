@@ -1,7 +1,7 @@
 # dev-team-kit
 
 This repository is the kit, not a project that runs the team. Its `agents/` folder is the master copy of the
-six seats; nothing here loads them.
+seven seats; nothing here loads them.
 
 - **To install the team into another repository, or to change a team:** follow [SETUP.md](SETUP.md).
 - **To change the kit itself:** tests first. Run `python -m pytest -q` (set `DEVTEAM_REQUIRE_NODE=1` so the

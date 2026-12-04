@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from conftest import TWELVE, git, make_config
+from conftest import THIRTEEN, git, make_config
 from devteam import devmap
 from devteam.devmap import (CHANGE_WORDS, NIL, PANELS, VERDICTS, Delta, DevMapError, charter_label,
                             delta_status, git_delta, read_delta_file, receipt_path, render_changes,
@@ -53,7 +53,7 @@ def loop_rows(text):
 
 def test_the_loop_panel_renders_one_row_per_step_even_when_the_charter_forgot_one(cfg, storyline):
     rows = loop_rows(render_loop(storyline, cfg))
-    assert [row.split("|")[1].strip().strip("`") for row in rows] == list(TWELVE)
+    assert [row.split("|")[1].strip().strip("`") for row in rows] == list(THIRTEEN)
 
 
 def test_the_loop_panel_keeps_skipped_apart_from_absent_and_renders_the_reason(cfg, storyline):

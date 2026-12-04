@@ -1,11 +1,14 @@
-# The worked example's team: the kit's six seats, extended. Two implementers (backend, mobile) and two
+# The worked example's team: the kit's seven seats, extended. Two implementers (backend, mobile) and two
 # domain experts (sleep, legal), each a copied prompt with its scope or field filled in, plus the kit's
-# architect, scrum, data and QA seats unchanged (their prompts are ../agents/*.md).
+# architect, scrum, data, QA and code reviewer seats unchanged (their prompts are ../agents/*.md).
 
 forbidden_tools = ["deploy", "payment"]
 
 # Every design goes to both experts and to data before the live map reaches the owner.
 design_reads = ["consult_sleep", "consult_legal", "consult_data"]
+
+# Every change is reviewed below the code by two personas: the architect and the code reviewer.
+reviews = ["conformance", "code_review"]
 
 [seats.dev-architect]
 model = "opus"
@@ -26,6 +29,11 @@ why = "Aggregation, missing data, and whether a forecast's test is valid: the ho
 model = "opus"
 tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent"]
 why = "Owns the whole test system, in a context separate from both implementers."
+
+[seats.dev-code-reviewer]
+model = "opus"
+tools = ["Read", "Grep", "Glob", "Edit", "Bash", "Agent"]
+why = "Reviews the code itself, separate from both implementers and the architect: the second persona of every review."
 
 [seats.dev-implementer-backend]
 model = "opus"
@@ -90,7 +98,12 @@ what = "QA designs and runs the tests, failing first, in a separate context from
 [[steps]]
 id = "conformance"
 owners = ["dev-architect"]
-what = "The architect judges whether the implementation matches the design."
+what = "The first persona of the review: the architect judges whether the implementation matches the design."
+
+[[steps]]
+id = "code_review"
+owners = ["dev-code-reviewer"]
+what = "The second persona of the review, on the same commit: the code reviewer judges the code itself."
 
 [[steps]]
 id = "pr_review"
@@ -100,7 +113,7 @@ what = "Open the pull request and work the review to green CI."
 [[steps]]
 id = "squash_merge"
 owners = ["dev-scrum"]
-what = "Squash-merge once CI is green and the review has converged."
+what = "Squash-merge once CI is green and both reviews approve the code at the head commit."
 
 [[steps]]
 id = "gate"

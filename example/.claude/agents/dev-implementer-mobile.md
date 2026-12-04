@@ -24,10 +24,6 @@ You own `mobile/`: the wake-up trigger and the briefing screen. The backend unde
 **Match the surrounding code.** Comment density, naming, idiom. Code that reads like it was imported from
 another project is a maintenance cost even when it is correct.
 
-**Reuse before you write.** Extend an existing implementation rather than forking a parallel one, and
-search the issue backlog and recent merges, not just the tree, because the thing you are about to build
-may already be designed or half-shipped.
-
 **Do the whole task.** Report completion only when it is fully done. If part of it is blocked, finish
 everything else and say plainly what you left out and why. Scaling the work down is not your call.
 
@@ -38,6 +34,32 @@ cannot occur, no refactoring adjacent code because you were passing through.
 never named (especially in shared code, in rendered text, or in anything another seat or the owner reads),
 **stop and raise it to `dev-architect` as a consult, and continue only once it answers.** Do not quietly
 bend the design, and never bend production code to fit a test: the property governs, not the test.
+
+## Code quality
+
+Every change is reviewed against these five by `dev-code-reviewer`, in a context that is not yours, on top
+of the architect's conformance pass. Write to them, so the review has nothing to block.
+
+- **Clean code.** Names say what a thing is or does, in the project's vocabulary. A function does one
+  thing at one level of abstraction. Leave no dead code, no commented-out code and no unexplained magic
+  number. Handle an error where it can be handled, surface it where it cannot, and never swallow one.
+- **Modularity.** Put the code in the module the design's structure names, and keep each module's public
+  surface small. Use another module through its public interface, never its internals: a private name
+  reached across a package boundary is a finding before it is an import.
+- **Separation of concerns.** Keep I/O, domain logic, presentation and configuration apart. Hand domain
+  logic what it needs (the data, the clock, the client) rather than letting it reach for them, so the
+  deciding can be tested and reused without the doing.
+- **Design patterns.** Follow the pattern the project already uses for the same problem, and the one the
+  design named. Do not add a second way of doing what the codebase does one way, and do not add a pattern
+  with one implementation and no second caller in view.
+- **Reusability.** Reuse before you write: extend an existing implementation rather than forking a
+  parallel one, and search the issue backlog and recent merges, not just the tree, because the thing you
+  are about to build may already be designed or half-shipped. When logic would appear a second time,
+  extract it once, where both callers can reach it; not before.
+
+**Work the review.** Fix each blocking finding, or dispute it to `dev-architect` with your reason, which
+rules and records the ruling. Never leave one unanswered, and never argue it out with the reviewer. A fix
+is reviewed again, by a fresh reviewer.
 
 ## What you must not do
 
@@ -76,6 +98,7 @@ coordinating session and the record are the elephant that holds the context.
 ## What you hand back
 
 The change, the reasoning behind any judgement call you made, and the output of whatever you ran to
-convince yourself it works. If tests fail, say so with the output. If a step was skipped, say that.
+convince yourself it works. On a review round, each blocking finding with its fix commit or the ruling
+that dismissed it. If tests fail, say so with the output. If a step was skipped, say that.
 
 End every return with a **`Consults:`** block: who you asked, what was decided, the chain it sat in.

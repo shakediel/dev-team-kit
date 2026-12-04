@@ -23,11 +23,11 @@ THEMES = {
     "light": {"fg": "#1f2328", "muted": "#59636e", "line": "#8c959f", "faint": "#d1d9e0", "stripe": "#f6f8fa",
               "card": "#ffffff", "bad": "#cf222e", "good": "#1a7f37", "tint": 0.10,
               "owner": "#bc4c00", "scrum": "#8250df", "architect": "#0969da", "domain": "#1a7f37",
-              "data": "#bf3989", "qa": "#9a6700", "implementer": "#1b7c83"},
+              "data": "#bf3989", "qa": "#9a6700", "implementer": "#1b7c83", "reviewer": "#6a7a00"},
     "dark": {"fg": "#e6edf3", "muted": "#9198a1", "line": "#656c76", "faint": "#3d444d", "stripe": "#151b23",
              "card": "#0d1117", "bad": "#ff7b72", "good": "#3fb950", "tint": 0.16,
              "owner": "#ffa657", "scrum": "#d2a8ff", "architect": "#79c0ff", "domain": "#7ee787",
-             "data": "#ff9bce", "qa": "#e3b341", "implementer": "#56d4dd"},
+             "data": "#ff9bce", "qa": "#e3b341", "implementer": "#56d4dd", "reviewer": "#c3d14f"},
 }
 
 
@@ -127,12 +127,13 @@ class Svg:
 
 #: The seats' lanes, left to right: (colour key, header, model).
 LANES = (("owner", "owner", "you"), ("scrum", "scrum", "sonnet"), ("architect", "architect", "opus"),
+         ("reviewer", "code reviewer", "opus"),
          ("domain", "domain expert", "opus"), ("data", "data", "opus"), ("qa", "QA", "opus"),
          ("implementer", "implementer", "opus"))
 
 #: The loop as a task runs it: one row per storyline step, each cell (lane or lanes, label, loop step id).
 #: Cells in one row run side by side. The PR-time map is a second live_map row, read by the owner like the
-#: first, so the template's twelve steps draw as twelve rows with two steps drawn twice.
+#: first, and the review's two personas share a row, so the template's thirteen steps draw as twelve rows.
 LOOP_ROWS = (
     ((("scrum", "architect"), "charter handshake", "charter_handshake"),),
     (("domain", "design read", "consult_domain"), ("data", "design read", "consult_data")),
@@ -140,7 +141,7 @@ LOOP_ROWS = (
     (("owner", "reads the map", "owner_sanity_check"),),
     (("qa", "tests, red first", "qa"),),
     (("implementer", "builds to green", "implementation"),),
-    (("architect", "conformance", "conformance"),),
+    (("architect", "conformance", "conformance"), ("reviewer", "code review", "code_review")),
     (("implementer", "pull request", "pr_review"), ("architect", "PR-time map", "live_map")),
     (("owner", "reads PR map", "owner_sanity_check"),),
     (("scrum", "squash merge", "squash_merge"),),
@@ -150,7 +151,8 @@ LOOP_ROWS = (
 
 #: The hand-offs drawn, as ((row, cell), (row, cell)).
 LOOP_FLOW = (((0, 0), (1, 0)), ((0, 0), (1, 1)), ((1, 0), (2, 0)), ((1, 1), (2, 0)), ((2, 0), (3, 0)),
-             ((3, 0), (4, 0)), ((4, 0), (5, 0)), ((5, 0), (6, 0)), ((6, 0), (7, 0)), ((6, 0), (7, 1)),
+             ((3, 0), (4, 0)), ((4, 0), (5, 0)), ((5, 0), (6, 0)), ((5, 0), (6, 1)), ((6, 0), (7, 0)),
+             ((6, 1), (7, 0)), ((6, 0), (7, 1)),
              ((7, 1), (8, 0)), ((7, 0), (9, 0)), ((8, 0), (9, 0)), ((9, 0), (10, 0)), ((10, 0), (11, 0)))
 
 #: Short notes beside a row, in the lanes to its right: (row, [(text, colour, bold, mono), ...]).
@@ -158,6 +160,8 @@ LOOP_NOTES = (
     (2, [("◂ every design read sits above this row: ", "muted", False, False),
          ("devteam check", "fg", False, True)]),
     (3, [("◂ the shape of the change, before any code", "muted", False, False)]),
+    (6, [("◂ two personas, each below the code: ", "muted", False, False),
+         ("devteam check", "fg", False, True)]),
     (8, [("◂ the imports the code made, before merge", "muted", False, False)]),
     (10, [("◂ every done item, on evidence", "muted", False, False)]),
 )
@@ -168,8 +172,9 @@ LOOP_PHASES = (("before code", 0, 3), ("build and review", 4, 8), ("ship", 9, 11
 def draw_loop(theme: str) -> str:
     gutter, lane_w, top, pitch, node_h = 44, 120, 60, 48, 30
     width, height = gutter + lane_w * len(LANES), top + pitch * len(LOOP_ROWS) + 8
-    svg = Svg(width, height, "The dev loop: twelve steps, each in its seat's lane, from the charter handshake "
-                             "to the dev blog. The owner reads the dev map twice: before code and before merge.",
+    svg = Svg(width, height, "The dev loop: thirteen steps, each in its seat's lane, from the charter handshake "
+                             "to the dev blog. The code is reviewed by two personas, the architect and the code "
+                             "reviewer, and the owner reads the dev map twice: before code and before merge.",
               theme)
     c = svg.c
     lane_index = {key: i for i, (key, _h, _m) in enumerate(LANES)}
@@ -405,7 +410,7 @@ def draw_track(theme: str, root: Path) -> str:
 
 #: The loop steps a catch can land at, in loop order, and how many chip columns each gets.
 CATCH_STEPS = (("handshake", "handshake", 1), ("reads", "design reads", 2), ("tests", "tests first", 1),
-               ("conformance", "conformance", 1), ("map", "PR-time map", 1), ("gate", "the gate", 1))
+               ("review", "the review", 2), ("map", "PR-time map", 1), ("gate", "the gate", 1))
 BEFORE_CODE = ("handshake", "reads")
 
 #: Every catch in the worked example: (step, task, seat colour, seat, two short lines).
@@ -418,7 +423,8 @@ CATCHES = (
     ("reads", "T5", "domain", "legal", ("location used", "without consent")),
     ("reads", "T6", "domain", "legal", ("wording read as", "medical advice")),
     ("tests", "T4", "qa", "QA", ("a fixture that", "could never fail")),
-    ("conformance", "T2", "architect", "architect", ("a weight change", "nobody decided")),
+    ("review", "T2", "architect", "architect", ("a weight change", "nobody decided")),
+    ("review", "T5", "reviewer", "reviewer", ("a copied rule", "that had drifted")),
     ("map", "T6", "owner", "owner", ("a private import", "across packages")),
     ("gate", "T4", "scrum", "scrum", ("a claim with", "no number")),
 )

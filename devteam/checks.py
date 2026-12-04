@@ -1,4 +1,4 @@
-"""Two checks over the team's records: the design-read check and the roster tool-grant guard.
+"""Three checks over the team's records: the design-read check, the review check and the roster guard.
 
 **The design-read check.** Every design goes to the domain expert(s) and to data *before* the live map
 goes to the owner. In a storyline that means each configured design read is bound by a row above the
@@ -8,6 +8,16 @@ is on the record. An ABSENT read is the failure this check exists for: nobody de
 
 What it cannot check: whether a skip's reason is one a reader could verify, and whether a declared
 read's answer is actually on the record. Those stay with scrum, at the handshake and at the gate.
+
+**The review check.** Every change is reviewed by two personas, each in its own context: the architect
+for conformance to the design, and the code reviewer for the code itself. In a storyline that means each
+configured review step (``reviews`` in ``devteam.toml``) is bound, declared or ``skipped: <reason>``, and
+first bound strictly below the first row that binds ``implementation``: a review above the code has
+nothing to read. A fix after the review does not move the anchor; a second review round binds the step
+again. An ABSENT review is a review nobody decided to skip.
+
+What it cannot check: that the two reviews read the same commit, that neither saw the other's verdict,
+and that each verdict is on the record. Those stay with scrum, at the gate.
 
 **The roster guard.** A seat legitimately carries Bash, write tools and Agent. The property here is
 narrower and blunter: **each agent file's grant must match its ``devteam.toml`` entry, and no seat may
@@ -31,7 +41,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Optional
 
-from devteam.config import Config, read_text
+from devteam.config import CODE_STEP, Config, read_text
 from devteam.storyline import ABSENT, Storyline
 
 #: The rows a design read must come before: the map, and the owner reading it.
@@ -68,6 +78,32 @@ def design_read_problems(storyline: Storyline, config: Config) -> List[str]:
         found.append(
             f"no row binds {' or '.join(DESIGN_ANCHORS)}, so the design reads have nothing to sit above; "
             f"the map is how the design reaches the owner")
+    return found
+
+
+#: The row every review must sit below: the first one that binds the code.
+REVIEW_ANCHOR = CODE_STEP
+
+
+def review_problems(storyline: Storyline, config: Config) -> List[str]:
+    """Each configured review that is ABSENT, or first bound at or above the first anchor row; ``[]`` is
+    clean. With no row binding :data:`REVIEW_ANCHOR`, only absence is checked."""
+    rows = storyline.rows
+    anchor = next((i for i, row in enumerate(rows) if REVIEW_ANCHOR in row.loop_steps), None)
+    found = []
+    for review in config.reviews:
+        if storyline.states.get(review) == ABSENT:
+            found.append(
+                f"{review}: ABSENT; no storyline row binds it. Every change is reviewed below the code, as "
+                f"declared or as skipped: <reason>")
+            continue
+        if anchor is None:
+            continue
+        first = next(i for i, row in enumerate(rows) if review in row.loop_steps)
+        if first <= anchor:
+            found.append(
+                f"{review}: first bound at {rows[first].step}, which is not below {rows[anchor].step} "
+                f"({REVIEW_ANCHOR}); a review reads code, so it comes after the code exists")
     return found
 
 

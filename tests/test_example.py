@@ -8,7 +8,7 @@ import sys
 import pytest
 
 from conftest import KIT_ROOT
-from devteam.checks import agent_frontmatter, design_read_problems, roster_problems
+from devteam.checks import agent_frontmatter, design_read_problems, review_problems, roster_problems
 from devteam.config import load_config
 from devteam.devmap import read_delta_file, render_map, tree_dep_graph
 from devteam.storyline import parse_storyline
@@ -19,7 +19,7 @@ EXAMPLE = KIT_ROOT / "example"
 CONFIG = EXAMPLE / "devteam.toml"
 CHARTERS = sorted((EXAMPLE / "charters").glob("*.md"))
 SPLIT = ("dev-implementer-backend", "dev-implementer-mobile", "dev-domain-sleep", "dev-domain-legal")
-UNSPLIT = ("dev-architect", "dev-scrum", "dev-data", "dev-qa")
+UNSPLIT = ("dev-architect", "dev-scrum", "dev-data", "dev-qa", "dev-code-reviewer")
 
 
 @pytest.fixture(scope="module")
@@ -36,6 +36,7 @@ def cli(*args, cwd=KIT_ROOT):
 def test_the_example_is_the_extended_team(cfg):
     assert set(cfg.seats) == set(SPLIT) | set(UNSPLIT)
     assert cfg.design_reads == ("consult_sleep", "consult_legal", "consult_data")
+    assert cfg.reviews == ("conformance", "code_review")
     implementation = next(s for s in cfg.steps if s.id == "implementation")
     assert set(implementation.owners) == {"dev-implementer-backend", "dev-implementer-mobile"}
 
@@ -45,9 +46,10 @@ def test_there_are_six_charters():
 
 
 @pytest.mark.parametrize("charter", CHARTERS, ids=lambda p: p.stem)
-def test_every_example_charter_parses_with_no_design_read_problems(cfg, charter):
+def test_every_example_charter_parses_with_no_design_read_or_review_problems(cfg, charter):
     story = parse_storyline(charter.read_text(encoding="utf-8"), cfg)
     assert design_read_problems(story, cfg) == []
+    assert review_problems(story, cfg) == []
 
 
 def test_the_plain_task_declares_every_design_read(cfg):
@@ -68,6 +70,17 @@ def test_the_example_roster_is_clean_and_its_unsplit_seats_are_the_kits_seats(cf
     for name in UNSPLIT:
         meta = agent_frontmatter(KIT_ROOT / "agents" / f"{name}.md")
         assert (set(meta["tools"]), meta["model"]) == (set(cfg.seats[name].tools), cfg.seats[name].model), name
+
+
+def _section(path, heading):
+    text = path.read_text(encoding="utf-8")
+    return text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+
+
+@pytest.mark.parametrize("split", [s for s in SPLIT if s.startswith("dev-implementer-")])
+def test_the_split_implementers_carry_the_kits_code_quality_section_unchanged(split):
+    kit = _section(KIT_ROOT / "agents" / "dev-implementer.md", "## Code quality")
+    assert _section(EXAMPLE / ".claude" / "agents" / f"{split}.md", "## Code quality") == kit
 
 
 def _render_t6_pr2(cfg):
