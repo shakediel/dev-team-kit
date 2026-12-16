@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 378" width="880" height="378" role="img" aria-label="The track map of the worked example, the morning briefing: seven tasks and a milestone, with the critical path drawn bold." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>The track map of the worked example, the morning briefing: seven tasks and a milestone, with the critical path drawn bold.</title>
+<defs><marker id="arrow-fg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#1f2328"/></marker><marker id="arrow-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#8c959f"/></marker></defs>
+<text x="26" y="22" font-size="12.5" text-anchor="start"><tspan fill="#59636e" font-weight="600">Ready from the start</tspan></text>
+<text x="236" y="22" font-size="12.5" text-anchor="start"><tspan fill="#59636e" font-weight="600">Needs the store</tspan></text>
+<text x="446" y="22" font-size="12.5" text-anchor="start"><tspan fill="#59636e" font-weight="600">Needs the fix</tspan></text>
+<text x="656" y="22" font-size="12.5" text-anchor="start"><tspan fill="#59636e" font-weight="600">The briefing</tspan></text>
+<path d="M20,34 H860" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202,80 H646 V193 H656" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M202,144 H638 V203 H656" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M202,202 H446" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M202,220 H216 V336 H236" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M202,212 H226 V272 H236" fill="none" stroke="#1f2328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fg)"/>
+<path d="M622,213 H656" fill="none" stroke="#1f2328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fg)"/>
+<path d="M412,336 H630 V223 H656" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M744,231 V249" fill="none" stroke="#1f2328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fg)"/>
+<path d="M412,272 H434 V214 H446" fill="none" stroke="#1f2328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-fg)"/>
+<rect x="26" y="57" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="26" y="57" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="36" y="77" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T1</tspan><tspan fill="#1f2328">  Wake-up trigger</tspan></text>
+<circle cx="40" cy="91" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="49" y="95" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-07</tspan></text>
+<rect x="26" y="121" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="26" y="121" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="36" y="141" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T2</tspan><tspan fill="#1f2328">  Sleep metrics</tspan></text>
+<circle cx="40" cy="155" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="49" y="159" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-11</tspan></text>
+<rect x="26" y="185" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="26" y="185" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="36" y="205" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T3</tspan><tspan fill="#1f2328">  History store</tspan></text>
+<circle cx="40" cy="219" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="49" y="223" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-10</tspan></text>
+<rect x="236" y="249" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="236" y="249" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="246" y="269" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T7</tspan><tspan fill="#1f2328">  Missing nights</tspan></text>
+<circle cx="250" cy="283" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="259" y="287" font-size="11.5" text-anchor="start"><tspan fill="#59636e">fix · merged 2025-03-14</tspan></text>
+<rect x="377" y="240" width="30" height="18" rx="9" fill="#bc4c00" stroke="none" stroke-width="1"/>
+<text x="392" y="253.5" font-size="11" text-anchor="middle"><tspan fill="#ffffff" font-weight="600">G1</tspan></text>
+<rect x="236" y="313" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="236" y="313" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="246" y="333" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T5</tspan><tspan fill="#1f2328">  Commute forecast</tspan></text>
+<circle cx="250" cy="347" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="259" y="351" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-21</tspan></text>
+<rect x="446" y="185" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="446" y="185" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="456" y="205" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T4</tspan><tspan fill="#1f2328">  Heart-rate forecast</tspan></text>
+<circle cx="460" cy="219" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="469" y="223" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-20</tspan></text>
+<rect x="656" y="185" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="656" y="185" width="176" height="46" rx="8" fill="#0969da" stroke="#0969da" stroke-width="1.2" fill-opacity="0.1"/>
+<text x="666" y="205" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">T6</tspan><tspan fill="#1f2328">  Briefing screen</tspan></text>
+<circle cx="670" cy="219" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="679" y="223" font-size="11.5" text-anchor="start"><tspan fill="#59636e">merged 2025-03-27</tspan></text>
+<rect x="797" y="176" width="30" height="18" rx="9" fill="#bc4c00" stroke="none" stroke-width="1"/>
+<text x="812" y="189.5" font-size="11" text-anchor="middle"><tspan fill="#ffffff" font-weight="600">G2</tspan></text>
+<rect x="656" y="249" width="176" height="46" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="656" y="249" width="176" height="46" rx="8" fill="#bc4c00" stroke="#bc4c00" stroke-width="1.2" fill-opacity="0.1"/>
+<path d="M672,260 L678,266 L672,272 L666,266 Z" fill="none" stroke="#bc4c00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="686" y="270" font-size="13" text-anchor="start"><tspan fill="#1f2328" font-weight="600">Briefing ships</tspan></text>
+<circle cx="672" cy="283" r="3.5" fill="#1a7f37" stroke="none" stroke-width="1"/>
+<text x="682" y="287" font-size="11.5" text-anchor="start"><tspan fill="#59636e">milestone · reached</tspan></text>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "base": "4c1e9a2",
+  "branch": "d93f0b6",
+  "files": [
+    ["added", "mobile/BriefingScreen.kt"],
+    ["added", "src/briefing/api/endpoint.py"],
+    ["added", "src/briefing/api/wording.py"]
+  ]
+}
